@@ -1,0 +1,885 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.ContentView"
+             x:DataType="vm:ContentViewModel">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="28,24,28,30">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="page-title" Text="Contenido"/>
+          <TextBlock Classes="page-subtitle"
+                     Margin="0,6,0,0"
+                     Text="Explorá el catálogo completo de Modrinth o buscá mods, packs de texturas, shaders y modpacks para la versión que elijas."/>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+          <TextBlock Text="MODRINTH"
+                     FontSize="9"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource AccentBrush}"
+                     LetterSpacing="0.8"/>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" Padding="22" Margin="0,18,0,0">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Classes="eyebrow" Text="BIBLIOTECA DE CONTENIDO"/>
+              <TextBlock Text="Elegí dónde instalarlo y buscá."
+                         FontSize="20"
+                         FontWeight="SemiBold"
+                         Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="tbtn secondary"
+                    Content="Recargar versiones"
+                    Padding="12,8"
+                    VerticalAlignment="Top"
+                    IsEnabled="{Binding CanChangeContext}"
+                    Command="{Binding ReloadTargetsCommand}"/>
+          </Grid>
+
+          <WrapPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <StackPanel Width="620"
+                        Margin="0,0,22,0"
+                        IsVisible="{Binding IsTargetRelevant}">
+              <TextBlock Classes="field-label" Text="INSTANCIA / VERSIÓN"/>
+              <ComboBox ItemsSource="{Binding Targets}"
+                        SelectedItem="{Binding SelectedTarget, Mode=TwoWay}"
+                        PlaceholderText="No hay versiones disponibles"
+                        HorizontalAlignment="Stretch"
+                        IsEnabled="{Binding CanChangeContext}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}"
+                               FontSize="12"
+                               Foreground="{StaticResource TextBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Bottom">
+              <TextBlock Classes="field-label" Text="TIPO DE CONTENIDO"/>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsModsActive}"
+                        Content="Mods"
+                        IsEnabled="{Binding CanChangeContext}"
+                        Command="{Binding SelectKindCommand}"
+                        CommandParameter="mods"/>
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsResourcePacksActive}"
+                        Content="Texturas"
+                        IsEnabled="{Binding CanChangeContext}"
+                        Command="{Binding SelectKindCommand}"
+                        CommandParameter="resourcepacks"/>
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsShadersActive}"
+                        Content="Shaders"
+                        IsEnabled="{Binding CanChangeContext}"
+                        Command="{Binding SelectKindCommand}"
+                        CommandParameter="shaders"/>
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsModPacksActive}"
+                        Content="Modpacks"
+                        IsEnabled="{Binding CanChangeContext}"
+                        Command="{Binding SelectKindCommand}"
+                        CommandParameter="modpacks"/>
+              </StackPanel>
+            </StackPanel>
+          </WrapPanel>
+
+          <TextBlock Classes="small"
+                     Margin="0,14,0,0"
+                     Text="{Binding KindDescription}"/>
+
+          <Border Classes="card-soft"
+                  Padding="11"
+                  Margin="0,12,0,0"
+                  IsVisible="{Binding HasRequirementMessage}">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="icon-badge" Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top">
+                <TextBlock Text="&#xE946;" Classes="orange-glyph" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Grid.Column="1"
+                         Classes="small"
+                         Margin="9,0,0,0"
+                         VerticalAlignment="Center"
+                         Text="{Binding RequirementMessage}"/>
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+            <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="Buscá un mod, pack de texturas, shader o modpack..."
+                     IsEnabled="{Binding CanChangeContext}"/>
+            <Button Grid.Column="1"
+                    Classes="tbtn primary"
+                    Content="Buscar"
+                    Margin="10,0,0,0"
+                    IsEnabled="{Binding CanSearch}"
+                    Command="{Binding SearchCommand}"/>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,Auto"
+                Margin="0,10,0,0"
+                IsVisible="{Binding IsModPacksActive}">
+            <TextBlock Classes="small"
+                       VerticalAlignment="Center"
+                       Text="¿Tenés un archivo .mrpack? Importalo y se crea una instancia con su loader y mods."/>
+            <Button Grid.Column="1"
+                    Classes="tbtn ghost"
+                    Content="Importar .mrpack"
+                    Margin="12,0,0,0"
+                    IsEnabled="{Binding CanChangeContext}"
+                    AutomationProperties.AutomationId="import-mrpack"
+                    Click="OnImportMrpackClick"/>
+          </Grid>
+
+          <ProgressBar IsVisible="{Binding IsBusy}"
+                       IsIndeterminate="True"
+                       Height="4"
+                       Margin="0,12,0,0"
+                       Foreground="{StaticResource AccentBrush}"/>
+
+          <TextBlock Text="{Binding StatusMessage}"
+                     Classes="small"
+                     Foreground="{StaticResource TextMutedBrush}"
+                     Margin="0,10,0,0" />
+
+          <TextBlock Text="{Binding ErrorMessage}"
+                     IsVisible="{Binding HasError}"
+                     Foreground="{StaticResource DangerBrush}"
+                     FontSize="11"
+                     TextWrapping="Wrap"
+                     Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Margin="0,20,0,0" IsVisible="{Binding ShowCatalogSection}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Classes="eyebrow" Text="EXPLORAR MODRINTH"/>
+            <TextBlock Classes="section-title" Text="Catálogo de Modrinth" Margin="0,3,0,0"/>
+            <TextBlock Classes="small" Margin="0,5,0,0" Text="{Binding CatalogSubtitle}"/>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,10,0,0">
+              <TextBlock Classes="field-label"
+                         Text="ORDEN"
+                         Margin="0,0,4,0"
+                         VerticalAlignment="Center"/>
+              <Button Classes="tbtn segment"
+                      Classes.active="{Binding IsCatalogDownloadsSort}"
+                      Content="Más descargados"
+                      IsEnabled="{Binding IsCatalogNotBusy}"
+                      Command="{Binding SelectCatalogSortCommand}"
+                      CommandParameter="downloads"/>
+              <Button Classes="tbtn segment"
+                      Classes.active="{Binding IsCatalogNewestSort}"
+                      Content="Más recientes"
+                      IsEnabled="{Binding IsCatalogNotBusy}"
+                      Command="{Binding SelectCatalogSortCommand}"
+                      CommandParameter="newest"/>
+              <Button Classes="tbtn segment"
+                      Classes.active="{Binding IsCatalogUpdatedSort}"
+                      Content="Actualizados"
+                      IsEnabled="{Binding IsCatalogNotBusy}"
+                      Command="{Binding SelectCatalogSortCommand}"
+                      CommandParameter="updated"/>
+            </StackPanel>
+          </StackPanel>
+          <Button Grid.Column="1"
+                  Classes="tbtn secondary"
+                  Content="Actualizar"
+                  Padding="12,8"
+                  VerticalAlignment="Center"
+                  IsEnabled="{Binding IsCatalogNotBusy}"
+                  Command="{Binding RefreshCatalogCommand}"/>
+        </Grid>
+
+        <Border Classes="card-soft"
+                Padding="16"
+                Margin="0,12,0,0"
+                IsVisible="{Binding IsCatalogInitialLoading}">
+          <StackPanel>
+            <ProgressBar IsIndeterminate="True"
+                         Height="4"
+                         Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Classes="small"
+                       Margin="0,10,0,0"
+                       Text="Cargando el catálogo de Modrinth..."/>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card-soft"
+                Padding="16"
+                Margin="0,12,0,0"
+                IsVisible="{Binding HasCatalogError}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+              <TextBlock Text="&#xE946;"
+                         Classes="orange-glyph"
+                         FontSize="14"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="11,0,12,0">
+              <TextBlock Text="{Binding CatalogErrorTitle}"
+                         FontSize="13"
+                         FontWeight="SemiBold"/>
+              <TextBlock Classes="small"
+                         Margin="0,3,0,0"
+                         Text="{Binding CatalogErrorMessage}"/>
+            </StackPanel>
+            <Button Grid.Column="2"
+                    Classes="tbtn secondary"
+                    Content="Reintentar"
+                    Padding="12,8"
+                    VerticalAlignment="Center"
+                    IsEnabled="{Binding IsCatalogNotBusy}"
+                    Command="{Binding RetryCatalogCommand}"/>
+          </Grid>
+        </Border>
+
+        <Border Classes="card-soft"
+                Padding="18"
+                Margin="0,12,0,0"
+                IsVisible="{Binding ShowCatalogEmpty}">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+              <TextBlock Text="&#xE946;"
+                         Classes="orange-glyph"
+                         FontSize="14"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="11,0,0,0">
+              <TextBlock Text="Sin resultados en el catálogo"
+                         FontSize="13"
+                         FontWeight="SemiBold"/>
+              <TextBlock Classes="small"
+                         Margin="0,3,0,0"
+                         Text="Probá con otra versión o cambiá el tipo de contenido."/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock Classes="small"
+                   Margin="0,10,0,0"
+                   Text="{Binding CatalogCountText}"
+                   IsVisible="{Binding HasCatalogItems}"/>
+
+        <ItemsControl ItemsSource="{Binding Catalog}"
+                      Margin="0,12,0,0"
+                      IsVisible="{Binding HasCatalogItems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Classes="tbtn catalog-card"
+                      IsEnabled="{Binding $parent[ItemsControl].DataContext.CanManageContent}"
+                      Command="{Binding $parent[ItemsControl].DataContext.OpenDetailCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="{Binding AutomationName}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                  <Grid ColumnDefinitions="64,*">
+                    <Border Width="64"
+                            Height="64"
+                            CornerRadius="14"
+                            Background="{StaticResource PanelAltBrush}"
+                            BorderBrush="{StaticResource StrokeBrush}"
+                            BorderThickness="1"
+                            ClipToBounds="True">
+                      <Grid>
+                        <TextBlock Text="{Binding Glyph}"
+                                   Classes="orange-glyph"
+                                   FontSize="25"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        <Image Source="{Binding Icon}" Stretch="UniformToFill"/>
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 TextWrapping="Wrap"
+                                 MaxLines="2"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding AuthorLine}"
+                                 FontSize="10"
+                                 Foreground="{StaticResource TextDimBrush}"
+                                 Margin="0,4,0,0"
+                                 TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Grid.Row="1"
+                             Classes="small"
+                             FontSize="11.5"
+                             Margin="0,10,0,0"
+                             MaxLines="4"
+                             TextTrimming="CharacterEllipsis"
+                             Text="{Binding DescriptionPreview}"/>
+
+                  <TextBlock Grid.Row="2"
+                             Text="{Binding CategoryLine}"
+                             FontSize="10"
+                             Foreground="{StaticResource TextDimBrush}"
+                             Margin="0,8,0,0"
+                             MaxLines="2"
+                             TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding HasCategories}"/>
+
+                  <Grid Grid.Row="4"
+                        ColumnDefinitions="*,Auto"
+                        Margin="0,8,0,0">
+                    <TextBlock Text="{Binding DownloadsLine}"
+                               FontSize="10"
+                               Foreground="{StaticResource TextDimBrush}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding TypeLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}"
+                               VerticalAlignment="Center"/>
+                  </Grid>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Margin="0,6,0,0" IsVisible="{Binding ShowCatalogFooter}">
+          <ProgressBar IsVisible="{Binding IsCatalogLoadingMore}"
+                       IsIndeterminate="True"
+                       Height="3"
+                       Foreground="{StaticResource AccentBrush}"/>
+          <TextBlock Classes="small"
+                     Margin="0,8,0,0"
+                     Text="Cargando más resultados..."
+                     IsVisible="{Binding IsCatalogLoadingMore}"/>
+          <Button Classes="tbtn secondary"
+                  Content="Cargar más"
+                  Padding="14,8"
+                  Margin="0,8,0,0"
+                  HorizontalAlignment="Left"
+                  IsVisible="{Binding HasMoreCatalog}"
+                  IsEnabled="{Binding CanLoadMoreCatalog}"
+                  Command="{Binding LoadMoreCatalogCommand}"/>
+          <TextBlock Classes="small"
+                     Foreground="{StaticResource TextDimBrush}"
+                     Margin="0,8,0,0"
+                     Text="No hay más resultados para mostrar."
+                     IsVisible="{Binding HasCatalogReachedEnd}"/>
+        </StackPanel>
+      </StackPanel>
+
+      <Border Classes="card"
+              Padding="18"
+              Margin="0,8,0,14"
+              IsVisible="{Binding ShowInstalledContentSection}">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Classes="eyebrow" Text="CONTENIDO INSTALADO"/>
+              <TextBlock Text="{Binding SelectedTarget.Label}"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Margin="0,3,0,0"
+                         TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+              <TextBlock Text="AISLADO"
+                         FontSize="9"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource AccentBrush}"
+                         LetterSpacing="0.6"/>
+            </Border>
+          </Grid>
+          <TextBlock Classes="small"
+                     Margin="0,6,0,0"
+                     Text="El launcher registra los archivos que instala en este destino. Los archivos que ya estaban en la carpeta no aparecen acá."/>
+
+          <ItemsControl ItemsSource="{Binding InstalledContent}" Margin="0,10,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card-soft" Padding="12" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentSoftBrush}">
+                      <TextBlock Text="&#xE8F1;"
+                                 Classes="orange-glyph"
+                                 FontSize="14"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding VersionLabel}"
+                                 Classes="small"
+                                 FontSize="10"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center">
+                      <Button Classes="tbtn ghost"
+                              Content="Actualizar"
+                              Padding="10,7"
+                              IsEnabled="{Binding $parent[ItemsControl].DataContext.CanManageContent}"
+                              Command="{Binding $parent[ItemsControl].DataContext.UpdateInstalledContentCommand}"
+                              CommandParameter="{Binding}"/>
+                      <Button Classes="tbtn ghost"
+                              Content="Quitar"
+                              Padding="10,7"
+                              IsEnabled="{Binding $parent[ItemsControl].DataContext.CanManageContent}"
+                              Command="{Binding $parent[ItemsControl].DataContext.RemoveInstalledContentCommand}"
+                              CommandParameter="{Binding}"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Classes="small"
+                     Foreground="{StaticResource TextDimBrush}"
+                     Margin="0,8,0,0"
+                     IsVisible="{Binding HasNoInstalledContent}"
+                     Text="No hay contenido instalado por el launcher en este destino."/>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,Auto,Auto"
+            Margin="0,20,0,10"
+            IsVisible="{Binding IsSearchActive}">
+        <TextBlock Classes="section-title" Text="Resultados"/>
+        <TextBlock Grid.Column="1"
+                   Classes="small"
+                   VerticalAlignment="Center"
+                   Text="Hasta 20 coincidencias de Modrinth"/>
+        <Button Grid.Column="2"
+                Classes="tbtn ghost"
+                Content="Volver al catálogo"
+                Padding="12,8"
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                IsEnabled="{Binding IsNotBusy}"
+                Command="{Binding ShowCatalogCommand}"/>
+      </Grid>
+
+      <Border Classes="card-soft"
+              Padding="18"
+              IsVisible="{Binding HasNoResults}">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="icon-badge" Width="36" Height="36" CornerRadius="11">
+            <TextBlock Text="&#xE721;" Classes="orange-glyph" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock Text="Sin resultados" FontSize="13" FontWeight="SemiBold"/>
+            <TextBlock Classes="small"
+                       Margin="0,3,0,0"
+                       Text="Probá con otro nombre o cambiá el tipo de contenido. La versión y el loader ya están filtrados."/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Results}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="card-soft" Padding="14" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="52"
+                        Height="52"
+                        CornerRadius="12"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource StrokeBrush}"
+                        BorderThickness="1"
+                        ClipToBounds="True">
+                  <Grid>
+                    <TextBlock Text="{Binding Glyph}"
+                               Classes="orange-glyph"
+                               FontSize="19"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                    <Image Source="{Binding Icon}" Stretch="UniformToFill"/>
+                  </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="12,0,14,0" VerticalAlignment="Center">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"/>
+                    <Border Grid.Column="1"
+                            Classes="badge"
+                            Padding="6,2"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TypeLabel}"
+                                 FontSize="9"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource AccentBrush}"/>
+                    </Border>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding AuthorLine}" FontSize="10" Foreground="{StaticResource TextDimBrush}"/>
+                    <TextBlock Text="{Binding DownloadsLine}" FontSize="10" Foreground="{StaticResource TextDimBrush}"/>
+                  </StackPanel>
+                  <TextBlock Classes="small"
+                             FontSize="12"
+                             Margin="0,5,0,0"
+                             Text="{Binding DescriptionPreview}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                  <Button Classes="tbtn ghost"
+                          Content="Ver detalle"
+                          Padding="10,7"
+                          IsEnabled="{Binding $parent[ItemsControl].DataContext.CanManageContent}"
+                          Command="{Binding $parent[ItemsControl].DataContext.OpenDetailCommand}"
+                          CommandParameter="{Binding}"/>
+                  <Button Classes="tbtn primary"
+                          Content="Instalar"
+                          Padding="14,8"
+                          IsEnabled="{Binding $parent[ItemsControl].DataContext.CanInstall}"
+                          Command="{Binding $parent[ItemsControl].DataContext.InstallCommand}"
+                          CommandParameter="{Binding Project}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" Padding="16" Margin="0,8,0,0">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="icon-badge" Width="36" Height="36" CornerRadius="11">
+            <TextBlock Text="&#xE946;" Classes="orange-glyph" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock Text="Descargas directas y verificadas" FontSize="12" FontWeight="SemiBold"/>
+            <TextBlock Classes="small"
+                       Margin="0,2,0,0"
+                       Text="Los archivos de Modrinth se descargan y verifican. Los modpacks (desde Modrinth o importados como .mrpack) crean una instancia aislada propia. Los mods, texturas y shaders sueltos se instalan en la instancia o versión seleccionada; las versiones globales siguen usando .minecraft."/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid IsVisible="{Binding IsDetailOpen}" Background="#CC07080A">
+      <Border Classes="card"
+              Width="1000"
+              Height="640"
+              Padding="0"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0"
+                  Padding="22,18"
+                  BorderBrush="{StaticResource StrokeBrush}"
+                  BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="58"
+                      Height="58"
+                      CornerRadius="16"
+                      Background="{StaticResource AccentSoftBrush}">
+                <TextBlock Text="{Binding SelectedDetail.Glyph}"
+                           Classes="orange-glyph"
+                           FontSize="23"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+              </Border>
+
+              <StackPanel Grid.Column="1"
+                          Margin="14,0,14,0"
+                          VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Classes="badge" Padding="7,3">
+                    <TextBlock Text="{Binding SelectedDetail.TypeLabel}"
+                               FontSize="9"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Text="MODRINTH"
+                             FontSize="9"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource TextDimBrush}"
+                             LetterSpacing="0.8"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SelectedDetail.Title}"
+                           FontSize="21"
+                           FontWeight="Bold"
+                           Margin="0,5,0,0"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                  <TextBlock Text="{Binding SelectedDetail.AuthorLine}"
+                             FontSize="11"
+                             Foreground="{StaticResource TextMutedBrush}"/>
+                  <TextBlock Text="{Binding SelectedDetail.DownloadsLine}"
+                             FontSize="11"
+                             Foreground="{StaticResource TextDimBrush}"/>
+                </StackPanel>
+              </StackPanel>
+
+              <Button Grid.Column="2"
+                      Classes="tbtn secondary"
+                      Content="Cerrar"
+                      Padding="12,8"
+                      VerticalAlignment="Top"
+                      Command="{Binding CloseDetailCommand}"/>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="22,18,22,22">
+              <Border Classes="card-soft"
+                      Padding="16"
+                      Margin="0,0,0,12"
+                      IsVisible="{Binding SelectedDetail.IsLoading}">
+                <StackPanel>
+                  <ProgressBar IsIndeterminate="True"
+                               Height="4"
+                               Foreground="{StaticResource AccentBrush}"/>
+                  <TextBlock Classes="small"
+                             Margin="0,10,0,0"
+                             Text="Cargando descripción, imágenes y compatibilidad..."/>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card-soft"
+                      Padding="16"
+                      Margin="0,0,0,12"
+                      IsVisible="{Binding SelectedDetail.HasError}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+                    <TextBlock Text="&#xE946;"
+                               Classes="orange-glyph"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="11,0,12,0">
+                    <TextBlock Text="No se pudo cargar el detalle"
+                               FontSize="13"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Classes="small"
+                               Margin="0,3,0,0"
+                               Text="{Binding SelectedDetail.ErrorMessage}"/>
+                  </StackPanel>
+                  <Button Grid.Column="2"
+                          Classes="tbtn secondary"
+                          Content="Reintentar"
+                          Padding="12,8"
+                          VerticalAlignment="Center"
+                          Command="{Binding RetryDetailCommand}"/>
+                </Grid>
+              </Border>
+
+              <Grid ColumnDefinitions="*,320"
+                    IsVisible="{Binding SelectedDetail.IsContentReady}">
+                <StackPanel Grid.Column="0" Margin="0,0,18,0">
+                  <Border Height="270"
+                          CornerRadius="16"
+                          Background="{StaticResource PanelAltBrush}"
+                          BorderBrush="{StaticResource StrokeBrush}"
+                          BorderThickness="1"
+                          ClipToBounds="True">
+                    <Grid>
+                      <TextBlock Text="{Binding SelectedDetail.Glyph}"
+                                 Classes="orange-glyph"
+                                 FontSize="46"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                      <Image Source="{Binding SelectedDetail.HeroImage}"
+                             Stretch="UniformToFill"/>
+                      <ProgressBar IsVisible="{Binding SelectedDetail.IsHeroImageLoading}"
+                                   IsIndeterminate="True"
+                                   Height="3"
+                                   VerticalAlignment="Bottom"
+                                   Foreground="{StaticResource AccentBrush}"/>
+                    </Grid>
+                  </Border>
+
+                  <ItemsControl ItemsSource="{Binding SelectedDetail.Gallery}"
+                                Margin="0,10,0,0"
+                                IsVisible="{Binding SelectedDetail.HasGallery}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Classes="tbtn gallery-thumb"
+                                Classes.active="{Binding IsSelected}"
+                                Command="{Binding $parent[ItemsControl].DataContext.SelectGalleryImageCommand}"
+                                CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding AutomationName}">
+                          <Grid>
+                            <TextBlock Text="&#xE91B;"
+                                       Classes="gray-glyph"
+                                       FontSize="16"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel Margin="0,16,0,0"
+                              IsVisible="{Binding SelectedDetail.HasDescription}">
+                    <TextBlock Classes="eyebrow" Text="DESCRIPCIÓN"/>
+                    <TextBlock Text="{Binding SelectedDetail.DescriptionText}"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               LineHeight="20"
+                               Margin="0,7,0,0"/>
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                  <Border Classes="card-soft" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                      <TextBlock Classes="eyebrow" Text="COMPATIBILIDAD"/>
+                      <TextBlock Classes="small"
+                                 Margin="0,8,0,0"
+                                 Text="{Binding SelectedDetail.TargetText}"/>
+                      <TextBlock Classes="field-label"
+                                 Margin="0,12,0,4"
+                                 Text="VERSIONES DE MINECRAFT"/>
+                      <TextBlock Text="{Binding SelectedDetail.VersionsText}"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 TextWrapping="Wrap"
+                                 LineHeight="17"/>
+                      <TextBlock Classes="field-label"
+                                 Margin="0,10,0,4"
+                                 Text="LOADERS"/>
+                      <TextBlock Text="{Binding SelectedDetail.LoadersText}"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 TextWrapping="Wrap"
+                                 LineHeight="17"/>
+                      <StackPanel IsVisible="{Binding SelectedDetail.HasEnvironment}">
+                        <TextBlock Classes="field-label"
+                                   Margin="0,10,0,4"
+                                   Text="ENTORNO"/>
+                        <TextBlock Text="{Binding SelectedDetail.EnvironmentText}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17"/>
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding SelectedDetail.HasCategories}">
+                        <TextBlock Classes="field-label"
+                                   Margin="0,10,0,4"
+                                   Text="CATEGORÍAS"/>
+                        <TextBlock Text="{Binding SelectedDetail.CategoriesText}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card-soft" Padding="14">
+                    <StackPanel>
+                      <TextBlock Classes="eyebrow" Text="QUÉ INCLUYE"/>
+                      <ItemsControl ItemsSource="{Binding SelectedDetail.WhatIncludes}"
+                                    Margin="0,9,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,7">
+                              <Ellipse Width="5"
+                                       Height="5"
+                                       Fill="{StaticResource AccentBrush}"
+                                       VerticalAlignment="Top"
+                                       Margin="0,6,0,0"/>
+                              <TextBlock Grid.Column="1"
+                                         Margin="9,0,0,0"
+                                         Text="{Binding Text}"
+                                         FontSize="11.5"
+                                         Foreground="{StaticResource TextMutedBrush}"
+                                         TextWrapping="Wrap"
+                                         LineHeight="17"/>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border Grid.Row="2"
+                  Background="{StaticResource PanelAltBrush}"
+                  BorderBrush="{StaticResource StrokeBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="20,14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+                <ProgressBar IsVisible="{Binding IsBusy}"
+                             IsIndeterminate="True"
+                             Height="3"
+                             Foreground="{StaticResource AccentBrush}"
+                             Margin="0,0,0,6"/>
+                <TextBlock Classes="small"
+                           Text="{Binding StatusMessage}"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding HasError}"
+                           Foreground="{StaticResource DangerBrush}"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Margin="0,4,0,0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="tbtn secondary"
+                        Content="Cerrar"
+                        Command="{Binding CloseDetailCommand}"/>
+                <Button Classes="tbtn primary"
+                        Content="Instalar"
+                        IsEnabled="{Binding CanInstall}"
+                        Command="{Binding InstallCommand}"
+                        CommandParameter="{Binding SelectedDetail.Project}"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

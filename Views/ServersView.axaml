@@ -1,0 +1,548 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.ServersView"
+             x:DataType="vm:ServersViewModel">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="28,24,28,30">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel>
+            <TextBlock Classes="page-title" Text="Servidores"/>
+            <TextBlock Classes="page-subtitle"
+                       Margin="0,6,0,0"
+                       Text="Creá y administrá un servidor en tu PC. Elegí versión, tipo, RAM y controlalo desde la consola."/>
+          </StackPanel>
+          <Button Grid.Column="1"
+                  Classes="tbtn primary"
+                  Content="Nuevo servidor"
+                  VerticalAlignment="Center"
+                  Command="{Binding OpenCreateServerCommand}"/>
+        </Grid>
+
+        <Border Classes="card"
+                Padding="14"
+                Margin="0,14,0,0"
+                IsVisible="{Binding ShowPlayitVerificationNotice}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="icon-badge" Width="36" Height="36" CornerRadius="11">
+              <TextBlock Text="&#xE7BA;" Classes="orange-glyph" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+              <TextBlock Text="Verificá tu cuenta de playit.gg"
+                         FontSize="13"
+                         FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding PlayitVerificationText}"
+                         Classes="small"
+                         TextWrapping="Wrap"
+                         Margin="0,2,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="2"
+                    Classes="tbtn secondary"
+                    Content="Verificar en playit.gg"
+                    Command="{Binding OpenPlayitVerificationCommand}"
+                    VerticalAlignment="Center"
+                    Margin="14,0,0,0"/>
+          </Grid>
+        </Border>
+
+        <Border Classes="card"
+                Padding="26"
+                Margin="0,18,0,0"
+                IsVisible="{Binding HasNoServers}">
+          <StackPanel HorizontalAlignment="Center" MaxWidth="640">
+            <Border Classes="icon-badge" Width="56" Height="56" CornerRadius="18" HorizontalAlignment="Center">
+              <TextBlock Text="&#xE774;" Classes="orange-glyph" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="Creá tu primer servidor"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,14,0,0"/>
+            <TextBlock Classes="small"
+                       FontSize="13"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,0"
+                       Text="El mundo corre en tu computadora. El launcher descarga el servidor, prepara Java y te da una consola para administrarlo."/>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,18,0,0">
+              <Button Classes="tbtn primary" Content="Crear servidor" Command="{Binding OpenCreateServerCommand}"/>
+              <Border Classes="badge" VerticalAlignment="Center">
+                <TextBlock Text="VANILLA · PAPER · FABRIC · FORGE · NEOFORGE" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" LetterSpacing="0.6"/>
+              </Border>
+            </StackPanel>
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       TextAlignment="Center"
+                       Margin="0,14,0,0"
+                       Text="Fabric, Forge y NeoForge suman sincronización automática y skins compartidas; Vanilla y Paper quedan en modo offline. Sacá tu servidor a Internet con el túnel de playit.gg, sin abrir puertos."/>
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="320,*" Margin="0,18,0,0" IsVisible="{Binding HasServers}">
+          <Border Grid.Column="0" Classes="card" Padding="16" Margin="0,0,18,0">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Mis servidores"/>
+              <TextBlock Classes="small" Margin="0,4,0,10" Text="Elegí uno para controlarlo y ver la consola."/>
+              <ListBox ItemsSource="{Binding Servers}"
+                       SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
+                       Background="Transparent"
+                       BorderThickness="0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="card-soft" Padding="12">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="12" Background="{StaticResource AccentSoftBrush}">
+                          <TextBlock Text="&#xE774;"
+                                     Classes="orange-glyph"
+                                     FontSize="15"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}"
+                                     FontSize="13"
+                                     FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Summary}" Classes="small" FontSize="10"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                          <TextBlock Text="{Binding StatusText}"
+                                     FontSize="10"
+                                     FontWeight="SemiBold"
+                                     Foreground="{StaticResource TextMutedBrush}"
+                                     HorizontalAlignment="Right"/>
+                          <TextBlock Text="{Binding RamLabel}"
+                                     FontSize="9"
+                                     Foreground="{StaticResource TextDimBrush}"
+                                     HorizontalAlignment="Right"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <Border Classes="divider" Margin="0,12,0,12"/>
+              <TextBlock Classes="small"
+                         Foreground="{StaticResource TextDimBrush}"
+                         Text="Los servidores se guardan en %APPDATA%\TorettoLauncher\servers."/>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="card" Padding="22">
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding SelectedServer.Name}" FontSize="22" FontWeight="Bold"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                    <Border Classes="badge">
+                      <TextBlock Text="{Binding SelectedServer.Summary}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                    </Border>
+                    <Border Classes="badge">
+                      <TextBlock Text="{Binding SelectedServer.RamLabel}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    </Border>
+                    <Border Classes="badge">
+                      <TextBlock Text="{Binding SelectedServer.PortLabel, StringFormat='Puerto {0}'}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                  <Button Classes="tbtn primary"
+                          Content="Iniciar"
+                          IsEnabled="{Binding SelectedServer.CanStart}"
+                          Command="{Binding SelectedServer.StartCommand}"/>
+                  <Button Classes="tbtn secondary"
+                          Content="Detener"
+                          IsEnabled="{Binding SelectedServer.CanStop}"
+                          Command="{Binding SelectedServer.StopCommand}"/>
+                  <Button Classes="tbtn ghost"
+                          Content="Editar"
+                          IsEnabled="{Binding SelectedServer.CanEdit}"
+                          Command="{Binding OpenEditServerCommand}"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                <Button Classes="tbtn ghost"
+                        Content="Abrir carpeta"
+                        Command="{Binding SelectedServer.OpenFolderCommand}"/>
+                <Button Classes="tbtn ghost"
+                        Content="{Binding SelectedServer.ContentFolderLabel}"
+                        IsVisible="{Binding SelectedServer.HasContentFolder}"
+                        Command="{Binding SelectedServer.OpenContentFolderCommand}"/>
+                <Button Classes="tbtn ghost"
+                        Content="Importar modpack .mrpack"
+                        IsVisible="{Binding SelectedServer.SupportsModpackImport}"
+                        IsEnabled="{Binding SelectedServer.CanImportModpack}"
+                        Click="OnImportServerModpackClick"/>
+              </StackPanel>
+
+              <TextBlock Text="{Binding SelectedServer.ErrorMessage}"
+                         IsVisible="{Binding SelectedServer.HasErrorMessage}"
+                         Foreground="{StaticResource DangerBrush}"
+                         FontSize="11"
+                         TextWrapping="Wrap"
+                         Margin="0,10,0,0"/>
+
+              <Border Classes="card-soft" Padding="12" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+                    <TextBlock Text="&#xE753;" Classes="orange-glyph" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock Text="Dirección para invitar amigos" FontSize="12" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding SelectedServer.InviteAddress}"
+                               FontFamily="Cascadia Mono,Consolas,Courier New"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}"
+                               Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding SelectedServer.InviteHint}"
+                               Classes="small"
+                               FontSize="10.5"
+                               Margin="0,2,0,0"/>
+                  </StackPanel>
+                  <Button Grid.Column="2"
+                          Classes="tbtn secondary"
+                          Content="{Binding SelectedServer.CopyInviteLabel}"
+                          Click="OnCopyInviteAddressClick"
+                          VerticalAlignment="Center"
+                          Padding="14,8"/>
+                </Grid>
+              </Border>
+
+              <Border Classes="card-soft" Padding="12" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+                    <TextBlock Text="&#xE774;" Classes="orange-glyph" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock Text="Internet con playit.gg" FontSize="12" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding SelectedServer.TunnelAddress}"
+                               IsVisible="{Binding SelectedServer.HasTunnelAddress}"
+                               FontFamily="Cascadia Mono,Consolas,Courier New"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}"
+                               Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding SelectedServer.TunnelHint}"
+                               Classes="small"
+                               FontSize="10.5"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2"
+                              Orientation="Horizontal"
+                              Spacing="8"
+                              VerticalAlignment="Center">
+                    <Button Classes="tbtn primary"
+                            Content="Activar túnel"
+                            IsVisible="{Binding SelectedServer.HasNoTunnelAddress}"
+                            Click="OnActivateTunnelClick"
+                            Padding="14,8"/>
+                    <Button Classes="tbtn secondary"
+                            Content="{Binding SelectedServer.CopyTunnelLabel}"
+                            IsVisible="{Binding SelectedServer.HasTunnelAddress}"
+                            Click="OnCopyTunnelAddressClick"
+                            Padding="14,8"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Classes="card-soft"
+                      Padding="12"
+                      Margin="0,14,0,0"
+                      IsVisible="{Binding SelectedServer.SupportsContentSync}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Classes="icon-badge" Width="34" Height="34" CornerRadius="10">
+                    <TextBlock Text="&#xE896;" Classes="orange-glyph" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock Text="Sincronización automática activa" FontSize="12" FontWeight="SemiBold"/>
+                    <TextBlock Classes="small"
+                               Margin="0,2,0,0"
+                               Text="Los jugadores escriben tu IP y el puerto del servidor en Jugar → Unirse por IP. El launcher les descarga automáticamente los mods y configs de la carpeta del servidor. Agregá los mods desde Abrir mods; se publican al iniciar. Las skins y capas se comparten entre los jugadores que entren con TorettoLauncher."/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Grid ColumnDefinitions="*,*,*" Margin="0,18,0,0">
+                <StackPanel>
+                  <TextBlock Classes="eyebrow" Text="RAM"/>
+                  <TextBlock Text="{Binding SelectedServer.RamLabel}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="eyebrow" Text="JUGADORES"/>
+                  <TextBlock Text="{Binding SelectedServer.MaxPlayersLabel}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Classes="eyebrow" Text="MOTD"/>
+                  <TextBlock Text="{Binding SelectedServer.Motd}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,Auto" Margin="0,20,0,8">
+                <TextBlock Classes="section-title" FontSize="17" Text="Consola"/>
+                <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedServer.StatusText}"
+                             FontSize="9"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource AccentBrush}"
+                             LetterSpacing="0.6"/>
+                </Border>
+              </Grid>
+
+              <TextBox x:Name="ConsoleBox"
+                       AutomationProperties.AutomationId="server-console"
+                       Classes="console"
+                       Text="{Binding SelectedServer.ConsoleText, Mode=OneWay}"
+                       TextChanged="ConsoleBox_TextChanged"/>
+
+              <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                <TextBox AutomationProperties.AutomationId="server-command"
+                         Text="{Binding SelectedServer.CommandText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         PlaceholderText="Escribí un comando del servidor (ej. list)"
+                         IsEnabled="{Binding SelectedServer.CanSend}"/>
+                <Button Grid.Column="1"
+                        Classes="tbtn primary"
+                        Content="Enviar"
+                        Margin="8,0,0,0"
+                        IsEnabled="{Binding SelectedServer.CanSend}"
+                        Command="{Binding SelectedServer.SendCommand}"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border Classes="card" Padding="18" Margin="0,18,0,0">
+          <StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="icon-badge" Width="40" Height="40" CornerRadius="12">
+                <TextBlock Text="&#xE753;" Classes="orange-glyph" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                <TextBlock Classes="eyebrow" Text="SIN ABRIR PUERTOS"/>
+                <TextBlock Classes="card-title" Text="Túnel para amigos con playit.gg"/>
+                <TextBlock Classes="small"
+                           Margin="0,3,0,0"
+                           TextWrapping="Wrap"
+                           Text="Vinculá tu cuenta de playit.gg una vez. El launcher descarga el agente oficial, crea los túneles de tus servidores y te muestra la dirección pública para compartir."/>
+              </StackPanel>
+              <Border Grid.Column="2" Classes="badge" VerticalAlignment="Top" Margin="18,0,0,0">
+                <TextBlock Text="{Binding PlayitBadgeText}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" LetterSpacing="0.6"/>
+              </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+              <StackPanel Margin="0,0,14,0">
+                <TextBlock Text="{Binding PlayitStatusText}"
+                           Classes="small"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding PlayitError}"
+                           IsVisible="{Binding HasPlayitError}"
+                           Foreground="{StaticResource DangerBrush}"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Margin="0,6,0,0"/>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8"
+                            Margin="0,8,0,0"
+                            IsVisible="{Binding HasPlayitClaimUrl}">
+                  <TextBlock Text="Se abrió el enlace de vinculación en tu navegador."
+                             Classes="small"
+                             VerticalAlignment="Center"/>
+                  <Button Classes="tbtn ghost"
+                          Content="Abrir enlace de nuevo"
+                          Padding="10,6"
+                          Command="{Binding OpenPlayitClaimLinkCommand}"/>
+                </StackPanel>
+              </StackPanel>
+              <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Classes="tbtn primary"
+                        Content="{Binding PlayitActionLabel}"
+                        IsEnabled="{Binding CanActivateTunnels}"
+                        Command="{Binding ActivateTunnelsCommand}"
+                        Margin="0,0,8,0"/>
+                <Button Classes="tbtn ghost"
+                        Content="Cancelar"
+                        IsVisible="{Binding CanCancelPlayit}"
+                        Command="{Binding CancelPlayitCommand}"
+                        Margin="0,0,8,0"/>
+                <Button Classes="tbtn ghost"
+                        Content="Abrir playit.gg"
+                        Command="{Binding OpenPlayitWebsiteCommand}"/>
+              </WrapPanel>
+            </Grid>
+
+            <ProgressBar IsIndeterminate="True"
+                         Height="3"
+                         Margin="0,14,0,0"
+                         IsVisible="{Binding IsPlayitBusy}"
+                         Foreground="{StaticResource AccentBrush}"/>
+
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,12,0,0"
+                       Text="La primera vez se descarga el agente oficial firmado de playit.gg (unos 8 MB) y se abre el navegador para autorizar tu cuenta. Usá una cuenta con el email verificado: la app te avisa si falta. Cada jugador usa su propia cuenta de playit.gg; el launcher no comparte cuentas ni túneles."/>
+
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,5,0,0"
+                       Text="El túnel gratuito de Minecraft sirve para conectarse al juego. La sincronización automática de contenido y las skins por Internet requieren un túnel TCP/HTTPS (playit Premium) o abrir el puerto; en red local siguen funcionando."/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Background="#C2000000" IsVisible="{Binding IsEditorOpen}">
+      <Border Classes="card" Margin="40" MaxHeight="730" MaxWidth="690" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="24">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding EditorTitle}" FontSize="20" FontWeight="SemiBold"/>
+              <Button Grid.Column="1"
+                      Classes="tbtn winbtn"
+                      Content="&#xE8BB;"
+                      IsEnabled="{Binding CanCancelEditor}"
+                      Command="{Binding CancelEditorCommand}"/>
+            </Grid>
+            <TextBlock Classes="small"
+                       Margin="0,5,0,0"
+                       Text="El servidor corre en esta PC; tiene que quedar encendida mientras lo usen."/>
+
+            <StackPanel Margin="0,18,0,0">
+              <TextBlock Classes="field-label" Text="NOMBRE"/>
+              <TextBox AutomationProperties.AutomationId="server-name" Text="{Binding EditorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="32"/>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsCreating}" Margin="0,14,0,0">
+              <TextBlock Classes="field-label" Text="VERSIÓN DE MINECRAFT"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <ComboBox ItemsSource="{Binding EditorVersions}"
+                          SelectedItem="{Binding EditorSelectedVersion, Mode=TwoWay}"
+                          PlaceholderText="Elegí una versión"
+                          IsEnabled="{Binding EditorVersionPickerEnabled}"
+                          HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ReleaseDateLabel}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="12,0,0,0"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1"
+                        Classes="tbtn ghost"
+                        Content="Recargar"
+                        Margin="8,0,0,0"
+                        IsEnabled="{Binding EditorVersionPickerEnabled}"
+                        Command="{Binding RefreshEditorVersionsCommand}"/>
+              </Grid>
+              <StackPanel IsVisible="{Binding IsLoadingVersions}" Margin="0,8,0,0">
+                <ProgressBar IsIndeterminate="True" Height="4" Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock Classes="small" Text="Consultando versiones..." Margin="0,6,0,0"/>
+              </StackPanel>
+              <TextBlock Classes="small"
+                         Foreground="{StaticResource TextDimBrush}"
+                         IsVisible="{Binding ShowNoVersionsMessage}"
+                         Margin="0,8,0,0"
+                         Text="No hay versiones disponibles. Usá Recargar cuando tengas conexión."/>
+
+              <TextBlock Classes="field-label" Margin="0,14,0,5" Text="TIPO DE SERVIDOR"/>
+              <ComboBox ItemsSource="{Binding EditorKinds}"
+                        SelectedItem="{Binding EditorSelectedKind, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource TextBrush}"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Classes="small"
+                         Text="{Binding EditorSelectedKind.Description}"
+                         Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <Border Classes="card-soft" Padding="12" Margin="0,14,0,0" IsVisible="{Binding IsEditing}">
+              <Grid ColumnDefinitions="Auto,*">
+                <StackPanel>
+                  <TextBlock Classes="field-label" Text="VERSIÓN"/>
+                  <TextBlock Text="{Binding EditorExistingVersion}" FontSize="12" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                  <TextBlock Classes="field-label" Text="TIPO"/>
+                  <TextBlock Text="{Binding EditorExistingKind}" FontSize="12" FontWeight="SemiBold"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*" Margin="0,14,0,0">
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Classes="field-label" Text="PUERTO"/>
+                <TextBox Text="{Binding EditorPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="5"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                <TextBlock Classes="field-label" Text="RAM (MB)"/>
+                <TextBox Text="{Binding EditorRamMb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="5"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="field-label" Text="JUGADORES"/>
+                <TextBox Text="{Binding EditorMaxPlayers, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="3"/>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Margin="0,14,0,0">
+              <TextBlock Classes="field-label" Text="MOTD"/>
+              <TextBox Text="{Binding EditorMotd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,14,0,0" IsVisible="{Binding ShowEditorEula}">
+              <CheckBox IsChecked="{Binding EditorEulaAccepted, Mode=TwoWay}"
+                        Content="Acepto el EULA de Minecraft (https://aka.ms/MinecraftEULA)"/>
+            </StackPanel>
+
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       Margin="0,10,0,0"
+                       TextWrapping="Wrap"
+                       Text="{Binding EditorModeNote}"/>
+
+            <Border Classes="divider" Margin="0,16,0,12"/>
+            <ProgressBar IsVisible="{Binding IsEditorBusy}"
+                         Value="{Binding EditorProgress}"
+                         Minimum="0"
+                         Maximum="100"
+                         Height="5"
+                         Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Classes="small"
+                       IsVisible="{Binding IsEditorBusy}"
+                       Text="{Binding EditorStatus}"
+                       Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding EditorError}"
+                       IsVisible="{Binding HasEditorError}"
+                       Foreground="{StaticResource DangerBrush}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,0"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+              <Button Classes="tbtn ghost"
+                      Content="Cancelar"
+                      IsEnabled="{Binding CanCancelEditor}"
+                      Command="{Binding CancelEditorCommand}"/>
+              <Button Classes="tbtn primary"
+                      AutomationProperties.AutomationId="server-save"
+                      Content="{Binding EditorSaveLabel}"
+                      IsEnabled="{Binding CanSaveEditor}"
+                      Command="{Binding SaveEditorCommand}"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

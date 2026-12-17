@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TorettoLauncher 0.17.0 - Tutorial de uso</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm 15mm;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body {
+  font-family: "Segoe UI", "Inter", Arial, sans-serif;
+  color: #1f2937;
+  font-size: 10.5pt;
+  line-height: 1.58;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body > h1 {
+  margin: 0 0 12pt;
+  padding: 0 0 0 7mm;
+  font-size: 32pt;
+  line-height: 1.12;
+  letter-spacing: -0.8pt;
+  color: #111827;
+  border-left: 6pt solid #ff6b00;
+}
+p { margin: 0 0 9pt; }
+h2 {
+  break-before: page;
+  margin: 8mm 0 0;
+  padding: 0 0 5pt;
+  font-size: 21pt;
+  line-height: 1.2;
+  letter-spacing: -0.4pt;
+  color: #111827;
+  border-bottom: 2.5pt solid #ff6b00;
+  break-after: avoid;
+}
+h3 {
+  margin: 16pt 0 6pt;
+  font-size: 13pt;
+  color: #d95b00;
+  break-after: avoid;
+}
+a { color: #d95b00; text-decoration: none; }
+strong { color: #111827; }
+img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 118mm;
+  height: auto;
+  margin: 9pt auto 4pt;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 2pt 8pt rgba(17, 24, 39, 0.10);
+  break-inside: avoid;
+}
+p:has(> em:only-child) {
+  margin: 0 0 13pt;
+  font-size: 8.8pt;
+  color: #6b7280;
+  text-align: center;
+}
+blockquote {
+  margin: 12pt 0;
+  padding: 9pt 12pt;
+  color: #4b5563;
+  background: #fff4ea;
+  border-left: 4pt solid #ff6b00;
+  border-radius: 0 7pt 7pt 0;
+  break-inside: avoid;
+}
+blockquote p { margin: 0 0 5pt; }
+blockquote p:last-child { margin-bottom: 0; }
+ul, ol { margin: 0 0 11pt 17pt; padding: 0; }
+li { margin: 0 0 3pt; }
+code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9.2pt;
+  background: #f3f4f6;
+  color: #9a3412;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+hr { display: none; }
+table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
+th, td { border: 1px solid #e5e7eb; padding: 6pt 8pt; text-align: left; vertical-align: top; }
+th { background: #f9fafb; color: #111827; }
+::selection { background: #ffd9b8; }
+@media print {
+  a { color: #b45309; }
+}
+</style>
+</head>
+<body>
+<h1 id="torettolauncher-101beta-tutorial-de-uso">TorettoLauncher 1.0.1Beta — Tutorial de uso</h1>
+<p><img alt="Inicio de TorettoLauncher" src="screenshots/home.png" /></p>
+<p><em>Inicio de TorettoLauncher, con la guía rápida y la barra de navegación.</em></p>
+<p>TorettoLauncher es un launcher nativo de <strong>Minecraft: Java Edition</strong> para Windows. No necesita cuenta premium, no usa WebView y no abre un navegador para funcionar. La interfaz está pensada para tener todo a mano: cuenta, versiones, loaders, contenido, servidores, cosméticos y ajustes.</p>
+<p>Esta guía recorre las tareas más comunes, de la primera vez que abrís el launcher hasta cómo invitás amigos a tu servidor.</p>
+<blockquote>
+<p><strong>Versión de esta guía:</strong> 1.0.1Beta<br />
+<strong>Descargar:</strong> <a href="https://github.com/jmestredev/TorettoLauncher/releases/latest">GitHub Releases</a> — Setup por usuario.<br />
+<strong>Video de la interfaz:</strong> <a href="ui-demo.mp4">ui-demo.mp4</a> — muestra el hover de las tarjetas, el clic en toda la tarjeta, la transición de página y el regreso con <code>Ctrl+1</code>.<br />
+<strong>Video completo de funciones:</strong> <a href="TorettoLauncher-funciones-0.17.0.mp4">TorettoLauncher-funciones-0.17.0.mp4</a> — recorrido de 2:02 con narración; corresponde a la versión 0.17.0 y las novedades de 1.0.1Beta están descritas en esta guía.</p>
+</blockquote>
+<h2 id="contenido">Contenido</h2>
+<ol>
+<li>Antes de empezar</li>
+<li>Abrir el launcher</li>
+<li>Crear tu cuenta offline</li>
+<li>Instalar y jugar Minecraft</li>
+<li>Mods, texturas, shaders y modpacks</li>
+<li>Crear y administrar servidores</li>
+<li>Unirse a un servidor de TorettoLauncher</li>
+<li>Cosméticos: skins y capas</li>
+<li>Ajustes, atajos y movimiento</li>
+<li>Datos, actualización y desinstalación</li>
+<li>Problemas frecuentes</li>
+<li>Video de la interfaz</li>
+</ol>
+<hr />
+<h2 id="1-antes-de-empezar">1. Antes de empezar</h2>
+<ul>
+<li>Necesitás <strong>Windows 10/11 de 64 bits</strong>.</li>
+<li>El ejecutable es autocontenido: no hace falta instalar .NET, Java ni un navegador.</li>
+<li>Para descargar versiones, Java, contenido, servidores y catálogos de cosméticos hace falta conexión a internet.</li>
+<li>Las cuentas son <strong>offline</strong>: no se piden email ni contraseña. Son una identidad local para jugar y se guardan en esta PC.</li>
+<li>Tus datos se guardan en <code>%APPDATA%\TorettoLauncher</code>. El juego usa la carpeta estándar <code>%APPDATA%\.minecraft</code>, salvo que configures otro directorio con <code>TORETTO_GAME_DIR</code>.</li>
+<li>El ejecutable todavía no está firmado. Windows puede mostrar un aviso de SmartScreen; verificá que el archivo sea el de esta entrega. La firma de código está en las etapas pendientes.</li>
+</ul>
+<h2 id="2-abrir-el-launcher">2. Abrir el launcher</h2>
+<p>Si ya ejecutaste el instalador, abrí <strong>TorettoLauncher</strong> desde el menú Inicio. Para instalarlo desde cero:</p>
+<ol>
+<li>Descargá <code>TorettoLauncher-Setup-1.0.1Beta.exe</code> desde <a href="https://github.com/jmestredev/TorettoLauncher/releases/latest">GitHub Releases</a>.</li>
+<li>Ejecutalo y seguí el asistente. La instalación es por usuario y no necesita permisos de administrador.</li>
+<li>La app queda instalada en <code>%LOCALAPPDATA%\Programs\TorettoLauncher</code>; a partir de esta versión se actualiza automáticamente al cerrar el launcher cuando hay una versión nueva.</li>
+</ol>
+<p>También existe la variante portable: descomprimís el ZIP, ejecutás <code>INSTALAR.cmd</code> y usás la app sin administrador. El ZIP portable no se autoactualiza.</p>
+<p>La pantalla de Inicio muestra la guía rápida. Cada tarjeta de la guía es un botón completo: podés hacer clic en cualquier parte de la tarjeta o enfocarla con <code>Tab</code> y activarla con <code>Enter</code>.</p>
+<p>Al abrir el launcher se muestra una animación de carga breve con el logo y una barra de progreso; al terminar se desvanece y aparece la pantalla de Inicio. La primera vez que se abre el launcher, se muestra automáticamente el <strong>Tutorial</strong> integrado. Después podés volver a abrirlo desde el ícono <strong>Tutorial</strong> de la barra lateral o desde <strong>Ver tutorial</strong> en Inicio.</p>
+<p>La barra lateral de iconos muestra el nombre de cada sección al pasar el cursor. También podés navegar con el teclado.</p>
+<h2 id="3-crear-tu-cuenta-offline">3. Crear tu cuenta offline</h2>
+<p>Hacé clic en <strong>Agregar cuenta</strong> (arriba a la derecha) o en <strong>Administrar cuenta</strong> desde Inicio. Vas a llegar a Ajustes.</p>
+<p><img alt="Ajustes: cuenta offline y atajos" src="screenshots/settings.png" /></p>
+<p><em>La cuenta offline se administra desde Ajustes; la tarjeta Atajos reúne las combinaciones de teclado.</em></p>
+<ol>
+<li>Escribí un nombre de jugador. Debe tener entre <strong>3 y 16 caracteres</strong> y usar solo letras, números o guion bajo.</li>
+<li>Hacé clic en <strong>Agregar</strong>.</li>
+<li>En la lista de cuentas, hacé clic en <strong>Usar</strong> para seleccionarla.</li>
+</ol>
+<p>La cuenta activa aparece en la cabecera. Si después creás otra, podés cambiar entre ellas desde el mismo lugar. El nombre se usa también al entrar a los servidores, así que conviene que coincida con el que van a ver los demás jugadores.</p>
+<h2 id="4-instalar-y-jugar-minecraft">4. Instalar y jugar Minecraft</h2>
+<p>Entrá a <strong>Jugar</strong> desde la barra lateral o tocando la tarjeta <strong>Instalá tu versión</strong> de Inicio.</p>
+<h3 id="41-instalar-una-version">4.1 Instalar una versión</h3>
+<p>En el panel <strong>Instalar nueva versión</strong> elegí una versión de Minecraft en la lista y, si querés, activá <strong>Incluir snapshots</strong>. Hacé clic en <strong>Instalar versión</strong> y esperá a que termine la descarga.</p>
+<p>CmlLib descarga y verifica los archivos, y resuelve automáticamente el Java que necesita cada versión. Cuando termina, la versión aparece en <strong>Versiones instaladas</strong>, a la izquierda.</p>
+<p>Para jugar, seleccioná una cuenta offline y hacé clic en <strong>Jugar</strong> en la fila de la versión.</p>
+<h3 id="42-instalar-loaders-fabric-quilt-forge-y-neoforge">4.2 Instalar loaders: Fabric, Quilt, Forge y NeoForge</h3>
+<p>En <strong>Jugar</strong>, más abajo, está el panel <strong>Cliente modeado</strong>. Elegí:</p>
+<ul>
+<li>la versión de Minecraft;</li>
+<li>el loader (<strong>Fabric</strong>, <strong>Quilt</strong>, <strong>Forge</strong> o <strong>NeoForge</strong>);</li>
+<li>la versión del loader, si querés cambiarla; el launcher propone automáticamente la recomendada o la más reciente.</li>
+</ul>
+<p>Hacé clic en <strong>Instalar loader</strong> y esperá. Después la versión queda disponible en <strong>Versiones instaladas</strong>.</p>
+<p><img alt="Instalador de Fabric, Quilt, Forge y NeoForge" src="screenshots/play-loaders.png" /></p>
+<p><em>El panel Cliente modeado permite instalar Fabric, Quilt, Forge o NeoForge.</em></p>
+<blockquote>
+<p><strong>Nota sobre Quilt:</strong> se instala correctamente, pero en versiones muy nuevas de Minecraft puede fallar al arrancar porque su ASM todavía no soporta Java 25. Forge y NeoForge 26.4 sí se probaron en cliente. Si Quilt no inicia en una versión, probá con otra versión de Minecraft o con Fabric.</p>
+</blockquote>
+<h3 id="43-java-y-ram-por-instancia">4.3 Java y RAM por instancia</h3>
+<p>En las filas de instancias del panel <strong>Versiones instaladas</strong> hay un botón <strong>Ajustes</strong>. Abrilo para configurar:</p>
+<ul>
+<li><strong>RAM (MB)</strong> para esa instancia;</li>
+<li>una ruta de <strong>Java personalizado</strong>, con el botón <strong>Buscar</strong>;</li>
+<li>la opción <strong>Usar Java automático</strong> para volver al comportamiento normal.</li>
+</ul>
+<p><img alt="Ajustes de Java y RAM por instancia" src="screenshots/play-instance-settings.png" /></p>
+<p><em>Cada instancia puede tener su propia RAM y ruta de Java.</em></p>
+<p>Los cambios se aplican la próxima vez que iniciás esa instancia.</p>
+<h2 id="5-mods-texturas-shaders-y-modpacks">5. Mods, texturas, shaders y modpacks</h2>
+<p>Entrá a <strong>Contenido</strong>. Arriba de todo elegí el <strong>destino</strong>:</p>
+<ul>
+<li>una <strong>instancia</strong> aislada, para que el contenido quede solo en esa instancia;</li>
+<li>una <strong>versión global</strong>, para instalar en el <code>.minecraft</code> compartido.</li>
+</ul>
+<p>Después elegí el tipo de contenido: <strong>Mods</strong>, <strong>Texturas</strong>, <strong>Shaders</strong> o <strong>Modpacks</strong>. Al entrar se carga un <strong>catálogo</strong> con proyectos del tipo elegido: se muestran imagen, autor, descripción, categorías y descargas. Podés navegar sin escribir nada, cargar más páginas hasta recorrer todo el catálogo compatible y cambiar el orden (más descargados, más recientes o actualizados). Si querés, usá el buscador para filtrar por nombre.</p>
+<p>Hacé clic en una tarjeta para abrir el detalle: galería de imágenes, descripción completa, versiones/loaders y una sección <strong>“Qué incluye”</strong> según el tipo de contenido. Desde ahí, o desde la tarjeta, hacé clic en <strong>Instalar</strong>. El launcher descarga y verifica los archivos, y también instala las dependencias requeridas.</p>
+<h3 id="51-contenido-instalado">5.1 Contenido instalado</h3>
+<p>Cada destino lleva su propio registro de lo que instaló el launcher. En <strong>Contenido instalado</strong> podés ver qué archivos hay y administrarlos con:</p>
+<ul>
+<li><strong>Actualizar</strong>: descarga la versión más reciente y reemplaza los archivos de la anterior;</li>
+<li><strong>Quitar</strong>: elimina los archivos que pertenecen a ese ítem y que no estén compartidos.</li>
+</ul>
+<p><img alt="Contenido instalado con Actualizar y Quitar" src="screenshots/content-installed.png" /></p>
+<p><em>El registro de contenido instalado permite actualizar o quitar lo que instaló el launcher.</em></p>
+<blockquote>
+<p>Las dependencias se listan como ítems separados. Si quitás una dependencia que usan otros mods, esos mods pueden dejar de funcionar. El registro solo muestra lo que instaló TorettoLauncher; los archivos que agregues manualmente no aparecen.</p>
+</blockquote>
+<h3 id="52-modpacks">5.2 Modpacks</h3>
+<p>En <strong>Contenido → Modpacks</strong> podés recorrer y buscar modpacks en Modrinth e instalarlos. El catálogo se puede paginar y ordenar, y cada proyecto muestra su galería y qué incluye. El launcher crea una instancia aislada con su loader, versión y overrides.</p>
+<p>También podés importar un archivo local con el botón <strong>Importar .mrpack</strong>:</p>
+<ul>
+<li>detecta automáticamente si el paquete es de <strong>Fabric, Forge, NeoForge o Quilt</strong>;</li>
+<li>detecta la versión exacta del loader;</li>
+<li>aplica los <code>overrides</code> y <code>client-overrides</code>;</li>
+<li>crea una instancia nueva, sin mezclarla con tus otras instalaciones.</li>
+</ul>
+<p><img alt="Importación local de un modpack .mrpack" src="screenshots/content-modpacks.png" /></p>
+<p><em>Importación local de un .mrpack con detección automática del loader.</em></p>
+<blockquote>
+<p>Reimportar un modpack no borra automáticamente mods o configs viejos que no venían en el paquete nuevo.</p>
+</blockquote>
+<h2 id="6-crear-y-administrar-servidores">6. Crear y administrar servidores</h2>
+<p>Entrá a <strong>Servidores</strong> y hacé clic en <strong>Nuevo servidor</strong>. Elegí:</p>
+<ul>
+<li><strong>nombre</strong> del servidor;</li>
+<li><strong>versión de Minecraft</strong>;</li>
+<li><strong>tipo de servidor</strong>: Vanilla, Paper, Fabric, Forge o NeoForge;</li>
+<li><strong>puerto</strong>, <strong>RAM (MB)</strong> y <strong>jugadores máximos</strong>;</li>
+<li><strong>MOTD</strong> (el texto que se muestra en la lista de servidores).</li>
+</ul>
+<p>Antes de crearlo tenés que aceptar el <strong>EULA de Minecraft</strong>. El servidor se descarga e instala por su cuenta.</p>
+<p><img alt="Servidores Forge y NeoForge creados desde el launcher" src="screenshots/servers-modded.png" /></p>
+<p><em>Los servidores Forge y NeoForge se instalan y administran desde el launcher.</em></p>
+<p>Con el servidor seleccionado podés iniciarlo, detenerlo, abrir su carpeta, abrir la carpeta de contenido y usar la consola para enviar comandos en vivo. Al cerrar el launcher, los servidores se cierran de forma ordenada.</p>
+<h3 id="61-importar-un-modpack-en-un-servidor">6.1 Importar un modpack en un servidor</h3>
+<p>En la ficha de un servidor <strong>Fabric, Forge o NeoForge</strong> aparece el botón <strong>Importar modpack .mrpack</strong>. El launcher:</p>
+<ul>
+<li>descarga los mods del lado servidor;</li>
+<li>omite los que estén marcados como exclusivos de cliente;</li>
+<li>aplica <code>overrides</code> y <code>server-overrides</code>;</li>
+<li>actualiza automáticamente la versión del loader del servidor si hace falta.</li>
+</ul>
+<p><img alt="Importar un modpack .mrpack en un servidor Forge" src="screenshots/servers-modpack-import.png" /></p>
+<p><em>Importación de un modpack en un servidor Forge, con overrides aplicados.</em></p>
+<p>Los servidores <strong>Fabric, Forge y NeoForge</strong> usan <code>online-mode=true</code> y el gateway de TorettoLauncher para compartir contenido y skins entre jugadores que entren con el launcher. Los servidores <strong>Vanilla y Paper</strong> quedan en modo offline y no sincronizan contenido ni comparten skins automáticamente. Un servidor externo sin gateway tampoco se puede sincronizar.</p>
+<p>Para invitar amigos en la misma red, iniciá el servidor y compartí la dirección que muestra su ficha: la IP local y el puerto. El botón <strong>Copiar</strong> la deja en el portapapeles. Si Windows pregunta, permití el paso por el firewall.</p>
+<p><img alt="Dirección para invitar amigos en la ficha del servidor" src="screenshots/server-invite.png" /></p>
+<h3 id="62-jugar-por-internet-con-playitgg">6.2 Jugar por Internet con playit.gg</h3>
+<p>En la ficha del servidor, la tarjeta <strong>Internet con playit.gg</strong> permite activar un túnel sin abrir puertos:</p>
+<ol>
+<li>Hacé clic en <strong>Activar túnel</strong>.</li>
+<li>La primera vez se abre playit.gg en el navegador para vincular la cuenta. Iniciá sesión con una cuenta de playit.gg y verificá el email si falta; la app te avisa si la cuenta quedó sin verificar o como invitada.</li>
+<li>La app descarga el agente oficial firmado, crea el túnel y muestra la <strong>dirección pública</strong>. Usá <strong>Copiar invitación</strong> para pasarle la dirección y los pasos a un amigo.</li>
+<li>Iniciá el servidor y compartí la invitación. Los amigos entran con TorettoLauncher en <strong>Jugar → Unirse por IP</strong>.</li>
+</ol>
+<p>La vinculación se hace una sola vez por PC. Si la cuenta es nueva, playit.gg puede tardar unos minutos en publicar la dirección pública; la app avisa y podés refrescar con <strong>Actualizar túneles</strong>.</p>
+<blockquote>
+<p><strong>Limitación del túnel gratuito:</strong> playit.gg permite la conexión de juego Minecraft en el plan gratuito, pero no transporta HTTP. Por eso la sincronización automática de mods/configs y las skins compartidas siguen funcionando en red local, pero no cruzan este túnel. Para conservar la sincronización por Internet hay que abrir el puerto directamente o usar un túnel TCP/HTTPS de playit Premium. La app muestra esta limitación en la tarjeta del túnel.</p>
+</blockquote>
+<h2 id="7-unirse-a-un-servidor-de-torettolauncher">7. Unirse a un servidor de TorettoLauncher</h2>
+<p>En <strong>Jugar</strong>, dentro de <strong>Sincronización automática</strong>, escribí la dirección <code>IP:puerto</code> de un servidor <strong>Fabric, Forge o NeoForge de TorettoLauncher</strong> y hacé clic en <strong>Conectar</strong>.</p>
+<p><img alt="Unirse por IP y sincronización automática" src="screenshots/join-server.png" /></p>
+<p><em>Unirse por IP: el launcher sincroniza el servidor y entra con Quick Play.</em></p>
+<p>El launcher:</p>
+<ol>
+<li>consulta el manifiesto del servidor;</li>
+<li>descarga y verifica los mods, configs y recursos;</li>
+<li>crea o actualiza una instancia aislada para ese servidor;</li>
+<li>configura Quick Play y entra directamente a la partida.</li>
+</ol>
+<p>El servidor tiene que estar creado desde TorettoLauncher y estar encendido. Este flujo no funciona con servidores externos que no tengan el gateway. Para Internet hace falta abrir el puerto directamente (el gateway se encarga del resto); el túnel gratuito de Minecraft de playit.gg sirve para entrar al juego, pero no transporta la sincronización HTTP. Si intentás sincronizar por esa dirección, la app te explica que necesitás puerto directo o playit Premium.</p>
+<h2 id="8-cosmeticos-skins-y-capas">8. Cosméticos: skins y capas</h2>
+<p>Entrá a <strong>Cosmética</strong> y asegurate de tener una cuenta activa.</p>
+<p><img alt="Armario de cosméticos con catálogo de skins" src="screenshots/cosmetics.png" /></p>
+<p><em>Armario de cosméticos con catálogo de skins y vista previa 3D.</em></p>
+<ul>
+<li>En <strong>Skin</strong> podés elegir una skin del catálogo de Mosaicary, subir una propia en PNG de <strong>64 × 64</strong> o <strong>64 × 32</strong> y elegir el modelo <strong>clásico</strong> o <strong>delgado</strong>.</li>
+<li>En <strong>Capas</strong> podés elegir una capa del catálogo, subir una propia en PNG de <strong>64 × 32</strong> o dejar <strong>Sin capa</strong>.</li>
+<li>La vista previa 3D permite rotar, acercar y caminar con la skin.</li>
+</ul>
+<p>La capa y la skin se guardan por cuenta. El launcher las inyecta en Minecraft con <strong>authlib-injector 1.2.8</strong> y un servidor Yggdrasil local, así que funcionan en <strong>Vanilla, Fabric, Forge, NeoForge y Quilt</strong>, sin instalar un mod de cliente.</p>
+<p><img alt="Capas propias y catálogo de capas" src="screenshots/cosmetics-capes.png" /></p>
+<p><em>Capas propias y catálogo de capas, con la opción Sin capa.</em></p>
+<p>La primera vez, authlib-injector se descarga desde su release oficial y necesita internet. Si no se puede descargar y el juego es Fabric, el launcher intenta el respaldo con CustomSkinLoader; si no, inicia sin cosméticos.</p>
+<p><img alt="Skin y capa dentro de Minecraft" src="screenshots/cosmetics-in-game.png" /></p>
+<p><em>Skin y capa aplicadas en Minecraft 26.4 Vanilla mediante authlib-injector.</em></p>
+<p>En servidores <strong>Fabric, Forge y NeoForge de TorettoLauncher</strong> con <code>online-mode=true</code>, los demás jugadores también ven tu skin y tu capa. En servidores externos o clientes vanilla no se comparten automáticamente.</p>
+<h2 id="9-ajustes-atajos-y-movimiento">9. Ajustes, atajos y movimiento</h2>
+<p>En <strong>Ajustes</strong> podés administrar las cuentas offline, ver el estado de Java y memoria, consultar la versión del launcher y usar la tarjeta <strong>Atajos</strong>.</p>
+<ul>
+<li><code>Ctrl+1</code>: Inicio</li>
+<li><code>Ctrl+2</code>: Jugar</li>
+<li><code>Ctrl+3</code>: Servidores</li>
+<li><code>Ctrl+4</code>: Contenido</li>
+<li><code>Ctrl+5</code>: Cosmética</li>
+<li><code>Ctrl+6</code>: Ajustes</li>
+</ul>
+<p>La interfaz usa animaciones puntuales al interactuar:</p>
+<ul>
+<li>las páginas entran con un fundido y un deslizamiento con easing;</li>
+<li>los botones cambian de color y escalan al pasar el cursor o presionar;</li>
+<li>las tarjetas de la guía se elevan y proyectan sombra al pasar el cursor, y se pueden activar con un clic en cualquier parte;</li>
+<li>los controles enfocados con teclado muestran un anillo naranja;</li>
+<li>el fondo y el hero tienen una entrada suave al abrir la app y después quedan quietos.</li>
+</ul>
+<p>Las animaciones no quedan en un bucle permanente: en reposo la interfaz no consume CPU de forma continua. El video de la sección 12 muestra el movimiento real.</p>
+<h2 id="10-datos-actualizacion-y-desinstalacion">10. Datos, actualización y desinstalación</h2>
+<ul>
+<li><strong>Cuentas offline:</strong> <code>%APPDATA%\TorettoLauncher\accounts.json</code>.</li>
+<li><strong>Servidores locales:</strong> <code>%APPDATA%\TorettoLauncher\servers</code>.</li>
+<li><strong>Instancias aisladas:</strong> <code>%APPDATA%\TorettoLauncher\instances</code>.</li>
+<li><strong>Cosméticos:</strong> <code>%APPDATA%\TorettoLauncher\cosmetics</code>.</li>
+<li><strong>Preferencias:</strong> <code>%APPDATA%\TorettoLauncher\preferences.json</code> (por ejemplo, si el tutorial ya fue visto).</li>
+<li><strong>Caché:</strong> <code>%APPDATA%\TorettoLauncher\cache</code>.</li>
+<li><strong>Juego y Java:</strong> <code>%APPDATA%\.minecraft</code> (o <code>TORETTO_GAME_DIR</code>).</li>
+</ul>
+<p>Para <strong>actualizar</strong> la app, ejecutá el instalador nuevo o <code>INSTALAR.cmd</code>. Se reemplazan los archivos de la aplicación y se conservan cuentas, servidores, instancias y cosméticos. La actualización todavía es manual; no hay auto-updater.</p>
+<p>Para <strong>desinstalar</strong>, usá <strong>Aplicaciones instaladas</strong> de Windows o el acceso directo <strong>Desinstalar TorettoLauncher</strong>. Por defecto se conservan los datos de <code>%APPDATA%\TorettoLauncher</code>. Si también querés borrarlos, ejecutá <code>uninstall.ps1</code> con el parámetro <code>-RemoveUserData</code> desde una terminal.</p>
+<h2 id="11-problemas-frecuentes">11. Problemas frecuentes</h2>
+<ul>
+<li><strong>Windows muestra SmartScreen o bloquea el ejecutable:</strong> el binario no está firmado. Verificá que sea esta entrega y que el archivo no haya sido alterado.</li>
+<li><strong>No aparece la lista de versiones de Mojang:</strong> revisá la conexión y usá <strong>Recargar</strong> en Jugar.</li>
+<li><strong>No puedo iniciar el juego:</strong> asegurate de tener una cuenta offline seleccionada y a la versión instalada.</li>
+<li><strong>Quilt no arranca en una versión nueva de Minecraft:</strong> es una limitación actual de Quilt/ASM. Probá otra versión o Fabric.</li>
+<li><strong>Un servidor no inicia:</strong> revisá que el puerto no esté ocupado y que Windows no esté bloqueando Java. El launcher resuelve Java automáticamente.</li>
+<li><strong>No se comparten skins o contenido en mi servidor:</strong> solo los servidores Fabric, Forge y NeoForge de TorettoLauncher usan el gateway y <code>online-mode=true</code>. Vanilla, Paper y los servidores externos no lo hacen.</li>
+<li><strong>No puedo jugar por internet:</strong> el túnel playit.gg está pendiente. Por ahora el servidor funciona en la red local.</li>
+<li><strong>Mods del servidor:</strong> en servidores Fabric, Forge y NeoForge de TorettoLauncher, los jugadores que entren con el launcher reciben los mods automáticamente. Si se conectan con un cliente externo, necesitan la misma versión del loader y los mismos mods.</li>
+<li><strong>Formato de skin o capa inválido:</strong> las skins deben ser PNG de 64 × 64 o 64 × 32; las capas, PNG de 64 × 32.</li>
+</ul>
+<h2 id="12-video-de-la-interfaz">12. Video de la interfaz</h2>
+<p><img alt="Animación de hover, clic y transición" src="screenshots/ui-motion.gif" /></p>
+<p><em>Clip de la interfaz: hover, clic en la tarjeta, transición y regreso con Ctrl+1.</em></p>
+<p>En el video <strong>ui-demo.mp4</strong> se ve:</p>
+<ol>
+<li>la interfaz de Inicio;</li>
+<li>el hover sobre la tarjeta <strong>Cuenta offline</strong>;</li>
+<li>un clic en toda la tarjeta, que navega a Ajustes;</li>
+<li>el regreso a Inicio con <code>Ctrl+1</code>.</li>
+</ol>
+<p>El video está en la misma carpeta que esta guía. Es un clip de la versión 0.17.0.</p>
+<p>Para un recorrido completo por todas las funciones, mirá <strong>TorettoLauncher-funciones-0.17.0.mp4</strong> (2:02, con narración en español): incluye la animación de carga, cuenta y ajustes, versiones y loaders, contenido, servidores, invitaciones, multijugador, skins compartidas, modpacks en servidor, cosmética, cosméticos dentro del juego y tutorial integrado.</p>
+<hr />
+<p>Más información técnica, créditos y limitaciones: <a href="../README.md">README del proyecto</a> y <a href="RELEASE-0.17.0.md">notas de la versión 0.17.0</a>. Los créditos de terceros están en <a href="../THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>.</p>
+</body>
+</html>

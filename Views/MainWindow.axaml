@@ -1,0 +1,328 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TorettoLauncher.ViewModels"
+        x:Class="TorettoLauncher.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="TorettoLauncher"
+        Icon="avares://TorettoLauncher/Assets/Brand/AppIcon.ico"
+        Width="1280"
+        Height="800"
+        MinWidth="1120"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Inter"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaTitleBarHeightHint="-1">
+
+  <Grid ColumnDefinitions="76,*">
+    <!-- Subtle warm glow behind the content area -->
+    <Border Grid.Column="1" Classes="ambient-glow" IsHitTestVisible="False">
+      <Border.Background>
+        <RadialGradientBrush Center="86%,-8%" GradientOrigin="86%,-8%" RadiusX="62%" RadiusY="78%">
+          <GradientStop Color="#2EFF6B00" Offset="0"/>
+          <GradientStop Color="#120B0A0C" Offset="0.55"/>
+          <GradientStop Color="#0007080A" Offset="1"/>
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <!-- Icon rail -->
+    <Border Grid.Column="0"
+            Background="{StaticResource SidebarBrush}"
+            BorderBrush="{StaticResource StrokeBrush}"
+            BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="0,14,0,14">
+        <Border Grid.Row="0"
+                Width="44" Height="44"
+                HorizontalAlignment="Center"
+                Background="#10141B"
+                BorderBrush="#252D39"
+                BorderThickness="1"
+                CornerRadius="14">
+          <Image Source="avares://TorettoLauncher/Assets/Brand/logo.png" Width="32" Height="32"/>
+        </Border>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Vertical"
+                    Spacing="10"
+                    HorizontalAlignment="Center"
+                    Margin="0,26,0,0">
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsHome}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="home"
+                  Content="&#xE80F;"
+                  AutomationProperties.Name="Inicio"
+                  ToolTip.Tip="Inicio (Ctrl+1)"/>
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsPlay}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="play"
+                  Content="&#xE7FC;"
+                  AutomationProperties.Name="Jugar"
+                  ToolTip.Tip="Jugar (Ctrl+2)"/>
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsServers}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="servers"
+                  Content="&#xE774;"
+                  AutomationProperties.Name="Servidores"
+                  ToolTip.Tip="Servidores (Ctrl+3)"/>
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsContent}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="content"
+                  Content="&#xE7B8;"
+                  AutomationProperties.Name="Contenido"
+                  ToolTip.Tip="Contenido (Ctrl+4)"/>
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsCosmetics}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="cosmetics"
+                  Content="&#xE790;"
+                  AutomationProperties.Name="Cosmética"
+                  ToolTip.Tip="Cosmética (Ctrl+5)"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="10" HorizontalAlignment="Center">
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsTutorial}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="tutorial"
+                  Content="&#xE897;"
+                  AutomationProperties.Name="Tutorial"
+                  ToolTip.Tip="Tutorial"/>
+          <Button Classes="tbtn nav"
+                  Classes.active="{Binding IsSettings}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="settings"
+                  Content="&#xE713;"
+                  AutomationProperties.Name="Ajustes"
+                  ToolTip.Tip="Ajustes (Ctrl+6)"/>
+          <Border Width="28" Height="1" Background="{StaticResource StrokeSoftBrush}"/>
+          <TextBlock Text="{Binding AppVersion}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource TextDimBrush}"
+                     HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Main content column -->
+    <Grid Grid.Column="1" RowDefinitions="56,Auto,*">
+      <!-- Custom title bar / global header -->
+      <Grid Grid.Row="0">
+        <Border Background="Transparent" PointerPressed="TitleBar_PointerPressed"/>
+        <Grid ColumnDefinitions="*,Auto" Margin="26,0,10,0">
+          <StackPanel Grid.Column="0"
+                      Orientation="Horizontal"
+                      Spacing="8"
+                      VerticalAlignment="Center"
+                      IsHitTestVisible="False">
+            <TextBlock Text="Toretto"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextBrush}"/>
+            <TextBlock Text="Launcher"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource AccentBrush}"/>
+            <Border Classes="badge" VerticalAlignment="Center" Margin="4,0,0,0">
+              <TextBlock Text="NATIVA"
+                         FontSize="9"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource AccentBrush}"
+                         LetterSpacing="0.8"/>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1"
+                      Orientation="Horizontal"
+                      Spacing="6"
+                      VerticalAlignment="Center">
+            <Button Classes="tbtn pill"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="settings"
+                    ToolTip.Tip="Administrar cuentas offline">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource AccentBrush}">
+                  <TextBlock Text="{Binding AccountInitial}"
+                             FontSize="12"
+                             FontWeight="Bold"
+                             Foreground="#080808"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding AccountDisplayName}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource TextBrush}"/>
+                  <TextBlock Text="{Binding AccountTypeName}"
+                             FontSize="10"
+                             Foreground="{StaticResource TextMutedBrush}"/>
+                </StackPanel>
+              </StackPanel>
+            </Button>
+
+            <Border Width="1" Height="18" Background="{StaticResource StrokeBrush}" Margin="4,0"/>
+            <Button Classes="tbtn winbtn"
+                    Content="&#xE921;"
+                    AutomationProperties.Name="Minimizar"
+                    ToolTip.Tip="Minimizar"
+                    Click="MinimizeButton_Click"/>
+            <Button Classes="tbtn winbtn"
+                    x:Name="MaximizeButton"
+                    Content="&#xE922;"
+                    AutomationProperties.Name="Maximizar o restaurar"
+                    ToolTip.Tip="Maximizar o restaurar"
+                    Click="MaximizeButton_Click"/>
+            <Button Classes="tbtn winbtn close"
+                    Content="&#xE8BB;"
+                    AutomationProperties.Name="Cerrar"
+                    ToolTip.Tip="Cerrar"
+                    Click="CloseButton_Click"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+
+      <!-- Discreet auto-update notice: shown only once the installer is downloaded and verified -->
+      <Border Grid.Row="1"
+              IsVisible="{Binding IsUpdateBannerVisible}"
+              Background="{StaticResource AccentSoftBrush}"
+              BorderBrush="{StaticResource StrokeSoftBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="26,9"
+              AutomationProperties.Name="Actualización disponible">
+        <StackPanel Orientation="Horizontal" Spacing="9">
+          <TextBlock Classes="orange-glyph"
+                     Text="&#xE896;"
+                     FontSize="13"
+                     VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding UpdateBannerText}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource TextBrush}"
+                     TextWrapping="Wrap"
+                     VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+
+      <TransitioningContentControl Grid.Row="2"
+                                   Content="{Binding CurrentPage}"
+                                   HorizontalContentAlignment="Stretch"
+                                   VerticalContentAlignment="Stretch">
+        <TransitioningContentControl.PageTransition>
+          <CompositePageTransition>
+            <CrossFade Duration="0:0:0.2"
+                       FadeInEasing="CubicEaseOut"
+                       FadeOutEasing="CubicEaseIn"/>
+            <PageSlide Duration="0:0:0.28"
+                       Orientation="Vertical"
+                       SlideInEasing="CubicEaseOut"
+                       SlideOutEasing="CubicEaseIn"/>
+          </CompositePageTransition>
+        </TransitioningContentControl.PageTransition>
+      </TransitioningContentControl>
+    </Grid>
+
+  <!-- Startup overlay: animated brand + loading progress while the launcher opens -->
+  <Border x:Name="SplashOverlay"
+          Grid.ColumnSpan="2"
+          Background="#07080A"
+          Opacity="1"
+          AutomationProperties.Name="Cargando TorettoLauncher">
+    <Border.Transitions>
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.38" Easing="CubicEaseOut"/>
+      </Transitions>
+    </Border.Transitions>
+    <Grid>
+      <Image Source="avares://TorettoLauncher/Assets/Brand/hero.png"
+             Stretch="UniformToFill"
+             Opacity="0.22"
+             IsHitTestVisible="False"/>
+      <Border IsHitTestVisible="False">
+        <Border.Background>
+          <RadialGradientBrush Center="50%,45%" GradientOrigin="50%,45%" RadiusX="72%" RadiusY="72%">
+            <GradientStop Color="#0007080A" Offset="0"/>
+            <GradientStop Color="#7A07080A" Offset="0.48"/>
+            <GradientStop Color="#FC07080A" Offset="1"/>
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <StackPanel HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Width="520">
+        <Grid Width="248" Height="210" HorizontalAlignment="Center">
+          <Ellipse Classes="splash-glow"
+                   Width="232" Height="232"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center">
+            <Ellipse.Fill>
+              <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                <GradientStop Color="#66FF6B00" Offset="0"/>
+                <GradientStop Color="#26FF6B00" Offset="0.5"/>
+                <GradientStop Color="#0007080A" Offset="1"/>
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="104" Height="104"
+                  CornerRadius="32"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Background="#0D1015"
+                  BorderBrush="#333B47"
+                  BorderThickness="1"
+                  BoxShadow="0 0 46 0 #59FF6B00">
+            <Image Source="avares://TorettoLauncher/Assets/Brand/logo.png"
+                   Width="76" Height="76"/>
+          </Border>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Spacing="4"
+                    Margin="0,18,0,0">
+          <TextBlock Text="Toretto"
+                     FontSize="36"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource TextBrush}"/>
+          <TextBlock Text="Launcher"
+                     FontSize="36"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource AccentBrush}"/>
+        </StackPanel>
+        <TextBlock Text="Tu juego. Tu servidor. Tus reglas."
+                   Classes="small"
+                   FontSize="14"
+                   HorizontalAlignment="Center"
+                   Margin="0,10,0,0"/>
+        <TextBlock Text="Cargando cuentas, versiones y contenido..."
+                   Classes="small"
+                   Foreground="{StaticResource TextDimBrush}"
+                   HorizontalAlignment="Center"
+                   Margin="0,26,0,0"/>
+        <ProgressBar IsIndeterminate="True"
+                     Width="244"
+                     Height="4"
+                     Margin="0,18,0,0"
+                     HorizontalAlignment="Center"
+                     Foreground="{StaticResource AccentBrush}"
+                     Background="#222731"
+                     AutomationProperties.Name="Progreso de carga"/>
+        <TextBlock Text="{Binding AppVersion}"
+                   Classes="small"
+                   FontSize="11"
+                   Foreground="{StaticResource TextDimBrush}"
+                   HorizontalAlignment="Center"
+                   Margin="0,34,0,0"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+  </Grid>
+</Window>

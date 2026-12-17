@@ -1,0 +1,525 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.CosmeticsView"
+             x:DataType="vm:CosmeticsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="28,24,28,30">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="page-title" Text="Cosmética"/>
+          <TextBlock Classes="page-subtitle"
+                     Margin="0,6,0,0"
+                     Text="Armá tu personaje con skins y capas. Todo se guarda en tu cuenta offline."/>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+          <TextBlock Text="ARMARIO"
+                     FontSize="9"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource AccentBrush}"
+                     LetterSpacing="0.8"/>
+        </Border>
+      </Grid>
+
+      <Border Classes="card"
+              Padding="26"
+              Margin="0,18,0,0"
+              IsVisible="{Binding HasNoAccount}">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="icon-badge" Width="52" Height="52" CornerRadius="16">
+            <TextBlock Text="&#xE77B;" Classes="orange-glyph" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="18,0,0,0">
+            <TextBlock Classes="eyebrow" Text="PRIMERO TU CUENTA"/>
+            <TextBlock Text="Creá una cuenta offline para armar tu personaje."
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,4,0,0"/>
+            <TextBlock Classes="small"
+                       Margin="0,6,0,0"
+                       Text="La skin y la capa se guardan por cuenta. Después vas a poder usar esa selección en tus instancias de Minecraft."/>
+            <Button Classes="tbtn primary"
+                    Content="Ir a cuentas"
+                    Margin="0,16,0,0"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.AutomationId="cosmetics-settings"
+                    Command="{Binding OpenAccountSettingsCommand}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Grid ColumnDefinitions="360,*"
+            Margin="0,18,0,0"
+            IsVisible="{Binding HasAccount}">
+        <Border Grid.Column="0" Classes="card" Padding="18" Margin="0,0,18,0">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="eyebrow" Text="VISTA PREVIA 3D"/>
+              <Border Grid.Column="1" Classes="badge" Padding="8,4">
+                <TextBlock Text="{Binding AccountInitial}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+              </Border>
+            </Grid>
+
+            <Border Height="420"
+                    Margin="0,12,0,0"
+                    CornerRadius="16"
+                    ClipToBounds="True"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Color="#1D1309" Offset="0"/>
+                  <GradientStop Color="#0B0D13" Offset="0.62"/>
+                  <GradientStop Color="#141923" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+              <Grid>
+                <ContentControl x:Name="PlayerRenderHost"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"/>
+              </Grid>
+            </Border>
+
+            <TextBlock Classes="small"
+                       FontSize="10"
+                       Margin="0,8,0,0"
+                       Text="Vista 3D con animación de caminata. Girá y acercá con los controles." />
+
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+              <Button Classes="tbtn secondary"
+                      Content="↺"
+                      Padding="10,6"
+                      ToolTip.Tip="Girar a la izquierda"
+                      AutomationProperties.Name="Girar a la izquierda"
+                      AutomationProperties.AutomationId="preview-rotate-left"
+                      Click="OnRotateLeftClick"/>
+              <Button Classes="tbtn secondary"
+                      Content="↻"
+                      Padding="10,6"
+                      ToolTip.Tip="Girar a la derecha"
+                      AutomationProperties.Name="Girar a la derecha"
+                      AutomationProperties.AutomationId="preview-rotate-right"
+                      Click="OnRotateRightClick"/>
+              <Button Classes="tbtn secondary"
+                      Content="−"
+                      Padding="10,6"
+                      ToolTip.Tip="Alejar"
+                      AutomationProperties.Name="Alejar vista"
+                      AutomationProperties.AutomationId="preview-zoom-out"
+                      Click="OnZoomOutClick"/>
+              <Button Classes="tbtn secondary"
+                      Content="+"
+                      Padding="10,6"
+                      ToolTip.Tip="Acercar"
+                      AutomationProperties.Name="Acercar vista"
+                      AutomationProperties.AutomationId="preview-zoom-in"
+                      Click="OnZoomInClick"/>
+              <Button Classes="tbtn secondary"
+                      Content="Centrar"
+                      Padding="10,6"
+                      AutomationProperties.Name="Centrar vista"
+                      AutomationProperties.AutomationId="preview-reset"
+                      Click="OnResetPreviewClick"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,14,0,0" Spacing="10">
+              <StackPanel>
+                <TextBlock Classes="eyebrow" Text="SKIN"/>
+                <TextBlock Text="{Binding SkinName}" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                <TextBlock Text="{Binding SkinModelLabel}" Classes="small" FontSize="10"/>
+              </StackPanel>
+              <Border Classes="divider"/>
+              <StackPanel>
+                <TextBlock Classes="eyebrow" Text="CAPA"/>
+                <TextBlock Text="{Binding CapeName}" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0"/>
+              </StackPanel>
+            </StackPanel>
+
+            <Border Classes="card-soft" Padding="11" Margin="0,16,0,0">
+              <TextBlock Classes="small"
+                         FontSize="10"
+                         TextWrapping="Wrap"
+                         Text="En Minecraft: al iniciar cualquier versión (Vanilla, Fabric, Forge, NeoForge o Quilt), TorettoLauncher usa authlib-injector para mostrar skin y capa. En servidores Fabric, Forge y NeoForge de TorettoLauncher, ambos se comparten entre los jugadores que entren con el launcher."/>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Padding="18">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="eyebrow" Text="CUENTA OFFLINE"/>
+                <TextBlock Text="{Binding AccountName}"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Margin="0,3,0,0"/>
+                <TextBlock Classes="small" Text="Tu armario viaja con esta cuenta."/>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="tbtn secondary"
+                      Content="Cambiar cuenta"
+                      VerticalAlignment="Center"
+                      Command="{Binding OpenAccountSettingsCommand}"/>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,16,0,0">
+              <Button Classes="tbtn segment"
+                      Classes.active="{Binding IsSkinTab}"
+                      Content="Skin"
+                      AutomationProperties.AutomationId="cosmetics-tab-skin"
+                      Command="{Binding SelectTabCommand}"
+                      CommandParameter="skin"/>
+              <Button Classes="tbtn segment"
+                      Classes.active="{Binding IsCapesTab}"
+                      Content="Capas"
+                      AutomationProperties.AutomationId="cosmetics-tab-capes"
+                      Command="{Binding SelectTabCommand}"
+                      CommandParameter="capes"/>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsSkinTab}" Margin="0,16,0,0">
+              <TextBlock Classes="section-title" FontSize="17" Text="Elegí tu skin"/>
+              <TextBlock Classes="small"
+                         Margin="0,4,0,0"
+                         Text="Recorré el catálogo o subí una imagen PNG de 64 × 64 o 64 × 32 píxeles."/>
+
+              <Border Classes="card-soft" Padding="14" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SkinName}" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding SkinModelLabel}" Classes="small" Margin="0,3,0,0"/>
+                    <TextBlock Classes="small"
+                               Foreground="{StaticResource TextDimBrush}"
+                               Margin="0,3,0,0"
+                               Text="La skin se aplica automáticamente al iniciar Minecraft."/>
+                  </StackPanel>
+                  <Border Grid.Column="1"
+                          Width="94"
+                          Height="94"
+                          CornerRadius="12"
+                          Background="#090B10"
+                          BorderBrush="{StaticResource StrokeSoftBrush}"
+                          BorderThickness="1"
+                          ClipToBounds="True">
+                    <Image Source="{Binding SkinBitmap}"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="None"/>
+                  </Border>
+                </Grid>
+              </Border>
+
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,14,0,0">
+                <Button Classes="tbtn primary"
+                        Content="Subir skin"
+                        AutomationProperties.AutomationId="cosmetics-upload-skin"
+                        Click="OnUploadSkinClick"/>
+                <Button Classes="tbtn secondary"
+                        Content="Volver a Toretto"
+                        IsEnabled="{Binding HasCustomSkin}"
+                        AutomationProperties.AutomationId="cosmetics-clear-skin"
+                        Command="{Binding ClearCustomSkinCommand}"/>
+              </StackPanel>
+
+              <StackPanel Margin="0,20,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="field-label" Text="CATÁLOGO DE SKINS"/>
+                    <TextBlock Classes="small"
+                               Margin="0,4,0,0"
+                               Text="Elegí una skin de la galería. No hace falta escribir nombres."/>
+                  </StackPanel>
+                  <Button Grid.Column="1"
+                          Classes="link"
+                          Content="Skins por Mosaicary ↗"
+                          VerticalAlignment="Center"
+                          ToolTip.Tip="Abrir mosaicary.com/skins"
+                          AutomationProperties.AutomationId="skins-catalog-credit"
+                          Command="{Binding OpenCatalogCreditCommand}"/>
+                </Grid>
+
+                <ProgressBar IsIndeterminate="True"
+                             IsVisible="{Binding IsLoadingCatalog}"
+                             Margin="0,10,0,0"
+                             Height="4"/>
+
+                <Border Classes="card-soft"
+                        Padding="12"
+                        Margin="0,10,0,0"
+                        IsVisible="{Binding HasCatalogError}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding CatalogErrorMessage}"
+                               Classes="small"
+                               Foreground="{StaticResource DangerBrush}"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="1"
+                            Classes="tbtn secondary"
+                            Content="Reintentar"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="skins-catalog-retry"
+                            Command="{Binding ReloadCatalogCommand}"/>
+                  </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding CatalogSkins}" Margin="0,12,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Classes="card-soft option-card"
+                              Classes.active="{Binding IsSelected}"
+                              Width="166"
+                              Padding="9"
+                              Margin="0,0,10,10">
+                        <StackPanel>
+                          <Border Height="126"
+                                  CornerRadius="10"
+                                  Background="#080A0F"
+                                  ClipToBounds="True">
+                            <Image Source="{Binding Preview}"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapInterpolationMode="None"/>
+                          </Border>
+                          <TextBlock Text="{Binding Name}"
+                                     FontSize="11"
+                                     FontWeight="SemiBold"
+                                     Margin="0,8,0,0"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding By}"
+                                     Classes="small"
+                                     FontSize="9"
+                                     Margin="0,2,0,0"
+                                     IsVisible="{Binding HasBy}"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <Button Classes="tbtn secondary"
+                                  Content="{Binding ActionLabel}"
+                                  Padding="9,5"
+                                  Margin="0,9,0,0"
+                                  HorizontalAlignment="Left"
+                                  AutomationProperties.Name="{Binding AutomationName}"
+                                  Command="{Binding $parent[ItemsControl].DataContext.ApplyCatalogSkinCommand}"
+                                  CommandParameter="{Binding}"/>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Classes="tbtn secondary"
+                        Content="Cargar más skins"
+                        HorizontalAlignment="Left"
+                        Margin="0,4,0,0"
+                        IsVisible="{Binding HasMoreCatalogSkins}"
+                        IsEnabled="{Binding IsNotLoadingCatalog}"
+                        AutomationProperties.AutomationId="skins-catalog-load-more"
+                        Command="{Binding LoadMoreCatalogCommand}"/>
+              </StackPanel>
+
+              <TextBlock Classes="field-label" Margin="0,20,0,0" Text="MODELO DE SKIN"/>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsClassicModel}"
+                        Content="Clásica"
+                        AutomationProperties.AutomationId="cosmetics-model-classic"
+                        Command="{Binding SelectSkinModelCommand}"
+                        CommandParameter="classic"/>
+                <Button Classes="tbtn segment"
+                        Classes.active="{Binding IsSlimModel}"
+                        Content="Delgada"
+                        AutomationProperties.AutomationId="cosmetics-model-slim"
+                        Command="{Binding SelectSkinModelCommand}"
+                        CommandParameter="slim"/>
+              </StackPanel>
+              <TextBlock Classes="small"
+                         Margin="0,10,0,0"
+                         Text="La elección del modelo se usa en la vista previa y se guarda para Minecraft."/>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsCapesTab}" Margin="0,16,0,0">
+              <TextBlock Classes="section-title" FontSize="17" Text="Capas"/>
+              <TextBlock Classes="small"
+                         Margin="0,4,0,0"
+                         Text="Elegí una capa para tu cuenta. La seleccionada se muestra en la vista previa."/>
+
+              <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+                <TextBlock Classes="field-label" Text="TUS CAPAS" VerticalAlignment="Center"/>
+                <Button Grid.Column="1"
+                        Classes="tbtn secondary"
+                        Content="Subir capa"
+                        Padding="12,5"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="cosmetics-upload-cape"
+                        Click="OnUploadCapeClick"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Capes}" Margin="0,8,0,0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="card-soft option-card"
+                            Classes.active="{Binding IsSelected}"
+                            Width="188"
+                            Padding="10"
+                            Margin="0,0,10,10">
+                      <StackPanel>
+                        <Border Height="108"
+                                CornerRadius="10"
+                                Background="#080A0F"
+                                ClipToBounds="True">
+                          <Image Source="{Binding Preview}"
+                                 Stretch="Uniform"
+                                 Margin="6"
+                                 RenderOptions.BitmapInterpolationMode="None"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,9,0,0">
+                          <TextBlock Text="{Binding Name}"
+                                     FontSize="12"
+                                     FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <Border Classes="badge" Padding="5,2" VerticalAlignment="Center" IsVisible="{Binding IsSelected}">
+                            <TextBlock Text="EQUIPADA"
+                                       FontSize="8"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"/>
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}"
+                                   Classes="small"
+                                   FontSize="10"
+                                   Margin="0,3,0,0"/>
+                        <Button Classes="tbtn secondary"
+                                Content="{Binding ActionLabel}"
+                                Padding="10,6"
+                                Margin="0,10,0,0"
+                                HorizontalAlignment="Left"
+                                AutomationProperties.Name="{Binding AutomationName}"
+                                Command="{Binding $parent[ItemsControl].DataContext.EquipCapeCommand}"
+                                CommandParameter="{Binding}"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <StackPanel Margin="0,16,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="field-label" Text="CATÁLOGO DE CAPAS"/>
+                    <TextBlock Classes="small"
+                               Margin="0,4,0,0"
+                               Text="Capas oficiales de Minecraft y de la comunidad."/>
+                  </StackPanel>
+                  <Button Grid.Column="1"
+                          Classes="link"
+                          Content="Capas por Mosaicary ↗"
+                          VerticalAlignment="Center"
+                          ToolTip.Tip="Abrir mosaicary.com/capes"
+                          AutomationProperties.AutomationId="capes-catalog-credit"
+                          Command="{Binding OpenCapeCatalogCreditCommand}"/>
+                </Grid>
+
+                <ProgressBar IsIndeterminate="True"
+                             IsVisible="{Binding IsLoadingCapeCatalog}"
+                             Margin="0,10,0,0"
+                             Height="4"/>
+
+                <Border Classes="card-soft"
+                        Padding="12"
+                        Margin="0,10,0,0"
+                        IsVisible="{Binding HasCapeCatalogError}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding CapeCatalogErrorMessage}"
+                               Classes="small"
+                               Foreground="{StaticResource DangerBrush}"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="1"
+                            Classes="tbtn secondary"
+                            Content="Reintentar"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="capes-catalog-retry"
+                            Command="{Binding ReloadCapeCatalogCommand}"/>
+                  </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding CatalogCapes}" Margin="0,12,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Classes="card-soft option-card"
+                              Classes.active="{Binding IsSelected}"
+                              Width="166"
+                              Padding="9"
+                              Margin="0,0,10,10">
+                        <StackPanel>
+                          <Border Height="126"
+                                  CornerRadius="10"
+                                  Background="#080A0F"
+                                  ClipToBounds="True">
+                            <Image Source="{Binding Preview}"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapInterpolationMode="None"/>
+                          </Border>
+                          <TextBlock Text="{Binding Name}"
+                                     FontSize="11"
+                                     FontWeight="SemiBold"
+                                     Margin="0,8,0,0"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding By}"
+                                     Classes="small"
+                                     FontSize="9"
+                                     Margin="0,2,0,0"
+                                     IsVisible="{Binding HasBy}"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <Button Classes="tbtn secondary"
+                                  Content="{Binding ActionLabel}"
+                                  Padding="9,5"
+                                  Margin="0,9,0,0"
+                                  HorizontalAlignment="Left"
+                                  AutomationProperties.Name="{Binding AutomationName}"
+                                  Command="{Binding $parent[ItemsControl].DataContext.ApplyCatalogCapeCommand}"
+                                  CommandParameter="{Binding}"/>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Classes="tbtn secondary"
+                        Content="Cargar más capas"
+                        HorizontalAlignment="Left"
+                        Margin="0,4,0,0"
+                        IsVisible="{Binding HasMoreCatalogCapes}"
+                        IsEnabled="{Binding IsNotLoadingCapeCatalog}"
+                        AutomationProperties.AutomationId="capes-catalog-load-more"
+                        Command="{Binding LoadMoreCapeCatalogCommand}"/>
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding HasError}"
+                       Foreground="{StaticResource DangerBrush}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Margin="0,12,0,0"/>
+            <TextBlock Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatus}"
+                       Classes="small"
+                       Foreground="{StaticResource AccentBrush}"
+                       Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

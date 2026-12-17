@@ -1,0 +1,477 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.PlayView"
+             x:DataType="vm:PlayViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="28,24,28,30">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="page-title" Text="Jugar"/>
+          <TextBlock Classes="page-subtitle"
+                     Margin="0,6,0,0"
+                     Text="Instalá versiones de Minecraft, verificá Java y lanzá el juego con tu cuenta offline."/>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+          <TextBlock Text="CMLIB · OFFLINE"
+                     FontSize="9"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource AccentBrush}"
+                     LetterSpacing="0.8"/>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" Padding="18" Margin="0,18,0,18">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource AccentBrush}">
+            <TextBlock Text="{Binding AccountInitial}"
+                       FontSize="17"
+                       FontWeight="Bold"
+                       Foreground="#080808"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="eyebrow" Text="CUENTA OFFLINE"/>
+            <TextBlock Text="{Binding AccountTitle}"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Margin="0,3,0,0"/>
+            <TextBlock Text="{Binding AccountSubtitle}"
+                       Classes="small"
+                       Margin="0,2,0,0"/>
+          </StackPanel>
+          <Button Grid.Column="2"
+                  Classes="tbtn secondary"
+                  Content="Administrar cuenta"
+                  VerticalAlignment="Center"
+                  Command="{Binding OpenAccountSettingsCommand}"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="card-soft"
+              Padding="12"
+              Margin="0,0,0,18"
+              IsVisible="{Binding HasCosmeticNotice}">
+        <TextBlock Text="{Binding CosmeticNotice}"
+                   Classes="small"
+                   Foreground="{StaticResource AccentBrush}"
+                   TextWrapping="Wrap"/>
+      </Border>
+
+      <Border Classes="card" Padding="18" Margin="0,0,0,18">
+        <Grid ColumnDefinitions="*,420">
+          <StackPanel MaxWidth="700">
+            <TextBlock Classes="eyebrow" Text="SINCRONIZACIÓN AUTOMÁTICA"/>
+            <TextBlock Text="Unirse por IP"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Margin="0,3,0,0"/>
+            <TextBlock Classes="small"
+                       Margin="0,4,0,0"
+                       Text="Si el servidor es de TorettoLauncher, escribí su IP:puerto y el launcher descarga la versión, los mods y las configs, crea una instancia aparte y entra directo."/>
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       Margin="0,4,0,0"
+                       Text="El servidor tiene que estar creado con TorettoLauncher y exponiendo su puerto de juego."/>
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       IsVisible="{Binding HasNoAccount}"
+                       Margin="0,4,0,0"
+                       Text="Primero creá una cuenta offline para poder conectarte."/>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="field-label" Text="IP:PUERTO DEL SERVIDOR"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding ServerAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="192.168.1.10:25565"/>
+              <Button Grid.Column="1"
+                      Classes="tbtn primary"
+                      Content="Conectar"
+                      Margin="8,0,0,0"
+                      IsEnabled="{Binding CanJoinServer}"
+                      Command="{Binding JoinServerCommand}"/>
+            </Grid>
+            <ProgressBar IsVisible="{Binding IsBusy}"
+                         IsIndeterminate="True"
+                         Height="3"
+                         Margin="0,9,0,0"
+                         Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Text="{Binding JoinStatusMessage}"
+                       Classes="small"
+                       Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding JoinErrorMessage}"
+                       IsVisible="{Binding HasJoinError}"
+                       Foreground="{StaticResource DangerBrush}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Margin="0,4,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Classes="card"
+              Padding="18"
+              Margin="0,0,0,18"
+              IsVisible="{Binding HasInstances}">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Classes="eyebrow" Text="INSTANCIAS AISLADAS"/>
+              <TextBlock Text="Modpacks y servidores sincronizados"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         Margin="0,3,0,0"/>
+              <TextBlock Classes="small"
+                         Margin="0,3,0,0"
+                         Text="Cada una tiene su propia versión, loader y contenido, sin mezclarse con las demás."/>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+              <TextBlock Text="AISLADAS"
+                         FontSize="9"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource AccentBrush}"
+                         LetterSpacing="0.6"/>
+            </Border>
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding Instances}" Margin="0,14,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card-soft" Padding="12" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="36" Height="36" CornerRadius="12" Background="{StaticResource AccentSoftBrush}">
+                      <TextBlock Text="&#xE8F1;"
+                                 Classes="orange-glyph"
+                                 FontSize="15"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <Border Classes="badge" Padding="6,2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding SourceLabel}"
+                                     FontSize="9"
+                                     FontWeight="SemiBold"
+                                     Foreground="{StaticResource AccentBrush}"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Subtitle}"
+                                 Classes="small"
+                                 FontSize="10"/>
+                      <TextBlock Text="{Binding LaunchSettingsLabel}"
+                                 Classes="small"
+                                 FontSize="9"
+                                 Foreground="{StaticResource TextDimBrush}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center">
+                      <Button Classes="tbtn ghost"
+                              Content="Ajustes"
+                              Padding="10,8"
+                              IsEnabled="{Binding $parent[ItemsControl].DataContext.CanRefresh}"
+                              Command="{Binding $parent[ItemsControl].DataContext.OpenInstanceSettingsCommand}"
+                              CommandParameter="{Binding Id}"/>
+                      <Button Classes="tbtn primary"
+                              Content="Jugar"
+                              Padding="16,8"
+                              IsEnabled="{Binding $parent[ItemsControl].DataContext.CanPlay}"
+                              Command="{Binding $parent[ItemsControl].DataContext.PlayInstanceCommand}"
+                              CommandParameter="{Binding Id}"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border Classes="card-soft"
+                  Padding="14"
+                  Margin="0,12,0,0"
+                  IsVisible="{Binding IsInstanceEditorOpen}">
+            <StackPanel>
+              <TextBlock Text="{Binding InstanceEditorTitle}"
+                         FontSize="14"
+                         FontWeight="SemiBold"/>
+              <TextBlock Classes="small"
+                         Margin="0,3,0,0"
+                         Text="Se aplica la próxima vez que inicies esta instancia."/>
+
+              <Grid ColumnDefinitions="170,*,Auto" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Classes="field-label" Text="RAM (MB)"/>
+                  <TextBox Text="{Binding InstanceEditorRamMb, Mode=TwoWay}"
+                           MaxLength="5"
+                           HorizontalAlignment="Stretch"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                  <TextBlock Classes="field-label" Text="JAVA PERSONALIZADO"/>
+                  <TextBox Text="{Binding InstanceEditorJavaPath, Mode=TwoWay}"
+                           PlaceholderText="Dejalo vacío para usar Java automático"
+                           HorizontalAlignment="Stretch"/>
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Classes="tbtn secondary"
+                        Content="Buscar"
+                        Margin="8,17,0,0"
+                        VerticalAlignment="Center"
+                        Click="OnBrowseInstanceJavaClick"/>
+              </Grid>
+
+              <Button Classes="link"
+                      Content="Usar Java automático"
+                      HorizontalAlignment="Left"
+                      Margin="0,6,0,0"
+                      Command="{Binding ClearInstanceJavaCommand}"/>
+
+              <TextBlock Text="{Binding InstanceEditorError}"
+                         IsVisible="{Binding HasInstanceEditorError}"
+                         Foreground="{StaticResource DangerBrush}"
+                         FontSize="11"
+                         TextWrapping="Wrap"
+                         Margin="0,8,0,0"/>
+
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                <Button Classes="tbtn primary"
+                        Content="Guardar"
+                        Command="{Binding SaveInstanceSettingsCommand}"/>
+                <Button Classes="tbtn ghost"
+                        Content="Cancelar"
+                        Command="{Binding CancelInstanceSettingsCommand}"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,356">
+        <Border Grid.Column="0" Classes="card" Padding="22" Margin="0,0,18,0">
+          <StackPanel>
+            <TextBlock Classes="section-title" Text="Versiones instaladas"/>
+            <TextBlock Classes="small"
+                       Margin="0,4,0,14"
+                       Text="Estas son las versiones que ya existen en tu carpeta de juego. Se verifican antes de iniciar."/>
+
+            <Border Classes="card-soft"
+                    Padding="18"
+                    IsVisible="{Binding HasNoInstalledVersions}">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="icon-badge" Width="40" Height="40" CornerRadius="12">
+                  <TextBlock Text="&#xE7FC;" Classes="orange-glyph" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="Todavía no hay versiones instaladas" FontSize="13" FontWeight="SemiBold"/>
+                  <TextBlock Classes="small"
+                             Margin="0,3,0,0"
+                             Text="Elegí una versión de la derecha y descargala. CmlLib se encarga de los archivos, librerías y Java."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding InstalledVersions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card-soft" Padding="12" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Width="36" Height="36" CornerRadius="12" Background="{StaticResource AccentSoftBrush}">
+                        <TextBlock Text="&#xE7FC;"
+                                   Classes="orange-glyph"
+                                   FontSize="15"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding TypeLabel}"
+                                   Classes="small"
+                                   FontSize="10"/>
+                      </StackPanel>
+                      <Button Grid.Column="2"
+                              Classes="tbtn primary"
+                              Content="Jugar"
+                              Padding="16,8"
+                              IsEnabled="{Binding $parent[ItemsControl].DataContext.CanPlay}"
+                              Command="{Binding $parent[ItemsControl].DataContext.PlayVersionCommand}"
+                              CommandParameter="{Binding Name}"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       Margin="0,4,0,0"
+                       Text="Carpeta de juego:"
+                       TextWrapping="Wrap"/>
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       Text="{Binding GameDirectory}"
+                       FontSize="10"
+                       TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Padding="22">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="section-title" Text="Instalar nueva versión"/>
+                <TextBlock Classes="small"
+                           Margin="0,4,0,0"
+                           Text="Se descarga desde los servidores oficiales de Mojang."/>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="tbtn ghost"
+                      Content="Recargar"
+                      Padding="10,7"
+                      VerticalAlignment="Top"
+                      IsEnabled="{Binding CanRefresh}"
+                      Command="{Binding RefreshVersionsCommand}"/>
+            </Grid>
+
+            <CheckBox Content="Incluir snapshots"
+                      IsChecked="{Binding IncludeSnapshots, Mode=TwoWay}"
+                      Margin="0,12,0,0"/>
+
+            <StackPanel IsVisible="{Binding IsLoadingVersions}" Margin="0,14,0,0">
+              <ProgressBar IsIndeterminate="True" Height="5" Foreground="{StaticResource AccentBrush}"/>
+              <TextBlock Classes="small" Text="Consultando versiones..." Margin="0,7,0,0"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding VersionListError}"
+                       IsVisible="{Binding HasVersionListError}"
+                       Classes="small"
+                       Foreground="{StaticResource DangerBrush}"
+                       Margin="0,12,0,0"/>
+
+            <ComboBox ItemsSource="{Binding AvailableVersions}"
+                      SelectedItem="{Binding SelectedVersion, Mode=TwoWay}"
+                      PlaceholderText="Elegí una versión"
+                      IsEnabled="{Binding CanInstall}"
+                      Margin="0,14,0,0"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding ReleaseDateLabel}"
+                               FontSize="10"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="12,0,0,0"/>
+                  </Grid>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       IsVisible="{Binding HasNoAvailableVersions}"
+                       Margin="0,8,0,0"
+                       Text="No hay versiones disponibles para instalar; puede que ya estén todas descargadas."/>
+
+            <Button Classes="tbtn primary"
+                    Content="Instalar versión"
+                    Margin="0,12,0,0"
+                    IsEnabled="{Binding CanInstall}"
+                    Command="{Binding InstallVersionCommand}"/>
+
+            <ProgressBar IsVisible="{Binding IsBusy}"
+                         Value="{Binding ProgressPercent}"
+                         Minimum="0"
+                         Maximum="100"
+                         Height="6"
+                         Foreground="{StaticResource AccentBrush}"
+                         Margin="0,16,0,0"/>
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       Classes="small"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       Margin="0,10,0,0"
+                       TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding HasError}"
+                       Foreground="{StaticResource DangerBrush}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" Padding="22" Margin="0,18,0,0">
+        <Grid ColumnDefinitions="*,380">
+          <StackPanel MaxWidth="650">
+            <TextBlock Classes="eyebrow" Text="CLIENTE MODDEADO"/>
+            <TextBlock Text="Instalar loader"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,4,0,0"/>
+            <TextBlock Classes="small"
+                       Margin="0,8,0,0"
+                       Text="Fabric, Quilt, Forge o NeoForge agregan soporte para mods a la versión de Minecraft que elijas. Después vas a poder buscar e instalar mods desde Contenido."/>
+            <TextBlock Classes="small"
+                       Foreground="{StaticResource TextDimBrush}"
+                       Margin="0,6,0,0"
+                       Text="Se instala automáticamente la versión recomendada de cada loader. Quilt está en beta y puede fallar en releases muy nuevas; Forge y NeoForge eligen su versión recomendada."/>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="field-label" Text="LOADER"/>
+            <ComboBox ItemsSource="{Binding LoaderKinds}"
+                      SelectedItem="{Binding SelectedLoaderKind, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding CanInstallLoader}"/>
+            <TextBlock Classes="field-label" Margin="0,12,0,5" Text="VERSIÓN DE MINECRAFT"/>
+            <ComboBox ItemsSource="{Binding LoaderVersions}"
+                      SelectedItem="{Binding SelectedLoaderVersion, Mode=TwoWay}"
+                      PlaceholderText="Elegí una versión"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding CanInstallLoader}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding ReleaseDateLabel}"
+                               FontSize="10"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="12,0,0,0"/>
+                  </Grid>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Classes="tbtn secondary"
+                    Content="{Binding InstallLoaderLabel}"
+                    Margin="0,10,0,0"
+                    IsEnabled="{Binding CanInstallLoader}"
+                    Command="{Binding InstallLoaderCommand}"/>
+            <TextBlock Text="{Binding StatusMessage}"
+                       Classes="small"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       Margin="0,9,0,0"
+                       TextWrapping="Wrap"/>
+            <ProgressBar IsVisible="{Binding IsBusy}"
+                         Value="{Binding ProgressPercent}"
+                         Minimum="0"
+                         Maximum="100"
+                         Height="4"
+                         Foreground="{StaticResource AccentBrush}"
+                         Margin="0,8,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

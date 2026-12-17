@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="28,24,28,30">
+      <TextBlock Classes="page-title" Text="Ajustes"/>
+      <TextBlock Classes="page-subtitle"
+                 Margin="0,6,0,18"
+                 Text="Cuentas offline, memoria, Java y datos de la app nativa."/>
+
+      <Grid ColumnDefinitions="*,352">
+        <StackPanel Grid.Column="0" Margin="0,0,18,0">
+          <Border Classes="card" Padding="22">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Cuenta offline"/>
+              <TextBlock Classes="small"
+                         Margin="0,5,0,0"
+                         Text="Jugá sin cuenta de Microsoft. La cuenta se guarda solo en esta PC y se usa para lanzar el juego en modo offline."/>
+
+              <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+                <TextBox Grid.Column="0"
+                         MaxLength="16"
+                         PlaceholderText="Nombre de jugador (ej: Toretto123)"
+                         Text="{Binding NewAccountName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Grid.Column="1"
+                        Classes="tbtn primary"
+                        Content="Agregar"
+                        Margin="10,0,0,0"
+                        Command="{Binding AddOfflineAccountCommand}"/>
+              </Grid>
+              <TextBlock Text="{Binding ErrorMessage}"
+                         IsVisible="{Binding HasError}"
+                         Foreground="{StaticResource DangerBrush}"
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Margin="0,8,0,0"/>
+
+              <Border Classes="divider" Margin="0,18,0,16"/>
+
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="eyebrow" Text="CUENTA ACTIVA"/>
+                  <TextBlock Text="{Binding ActiveAccountLabel}"
+                             FontSize="18"
+                             FontWeight="SemiBold"
+                             Margin="0,4,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+                  <TextBlock Text="MODO OFFLINE"
+                             FontSize="9"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource AccentBrush}"
+                             LetterSpacing="0.6"/>
+                </Border>
+              </Grid>
+
+              <TextBlock Classes="small"
+                         Foreground="{StaticResource TextDimBrush}"
+                         IsVisible="{Binding HasNoAccounts}"
+                         Margin="0,14,0,0"
+                         Text="Todavía no tenés cuentas. Escribí un nombre arriba y creá tu primer perfil."/>
+
+              <ItemsControl ItemsSource="{Binding Accounts}" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="card-soft" Padding="10" Margin="0,0,0,8">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentSoftBrush}">
+                          <TextBlock Text="{Binding Initial}"
+                                     FontSize="13"
+                                     FontWeight="Bold"
+                                     Foreground="{StaticResource AccentBrush}"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding TypeLabel}" Classes="small" FontSize="10"/>
+                        </StackPanel>
+                        <Button Grid.Column="2"
+                                Classes="tbtn secondary"
+                                Content="Usar"
+                                Padding="12,7"
+                                Command="{Binding $parent[ItemsControl].DataContext.SelectAccountCommand}"
+                                CommandParameter="{Binding}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Button Classes="tbtn ghost"
+                      HorizontalAlignment="Left"
+                      Content="Eliminar cuenta activa"
+                      Margin="0,2,0,0"
+                      Command="{Binding RemoveCurrentAccountCommand}"
+                      IsEnabled="{Binding HasCurrentAccount}"/>
+
+              <TextBlock Classes="small"
+                         Foreground="{StaticResource TextDimBrush}"
+                         Margin="0,8,0,0"
+                         Text="Los datos se guardan en %APPDATA%\TorettoLauncher\accounts.json"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="22" Margin="0,18,0,0">
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="section-title" Text="Java y memoria"/>
+                  <TextBlock Classes="small" Margin="0,5,0,0" Text="CmlLib detecta y descarga automáticamente el Java que necesita cada versión. La RAM por defecto es de 4 GB."/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="badge" VerticalAlignment="Top">
+                  <TextBlock Text="JAVA AUTO" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" LetterSpacing="0.6"/>
+                </Border>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" Margin="0,16,0,0">
+                <Border Classes="icon-badge" Width="38" Height="38" CornerRadius="11">
+                  <TextBlock Text="&#xE7B8;" Classes="orange-glyph" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                  <TextBlock Text="Versiones listas para lanzar" FontSize="12" FontWeight="SemiBold"/>
+                  <TextBlock Classes="small" Margin="0,3,0,0" Text="Java se resuelve solo y Minecraft se lanza con 4 GB de RAM por defecto. El Java y la RAM se pueden ajustar por instancia desde Jugar."/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+          <Border Classes="card" Padding="22">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Launcher"/>
+              <TextBlock Classes="small" Margin="0,5,0,0" Text="Aplicación nativa de escritorio. Sin WebView y sin abrir un navegador."/>
+              <Border Classes="divider" Margin="0,16,0,12"/>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+                <TextBlock Text="Versión" Classes="small"/>
+                <TextBlock Grid.Column="1" Text="1.0.1Beta" FontSize="12" FontWeight="SemiBold"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+                <TextBlock Text="UI" Classes="small"/>
+                <TextBlock Grid.Column="1" Text="Avalonia 12" FontSize="12" FontWeight="SemiBold"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+                <TextBlock Text="Motor de Minecraft" Classes="small"/>
+                <TextBlock Grid.Column="1" Text="CmlLib.Core 4.1" FontSize="12" FontWeight="SemiBold"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Plataforma" Classes="small"/>
+                <TextBlock Grid.Column="1" Text="Windows · .NET 10" FontSize="12" FontWeight="SemiBold"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="22" Margin="0,18,0,0">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Atajos"/>
+              <TextBlock Classes="small" Margin="0,5,0,12" Text="Navegá entre secciones sin usar el mouse."/>
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+1" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Inicio" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+2" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Jugar" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+3" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Servidores" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+4" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Contenido" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+5" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Cosmética" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="78,*">
+                  <Border Classes="badge" HorizontalAlignment="Left">
+                    <TextBlock Text="Ctrl+6" FontFamily="Cascadia Mono,Consolas" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="Ajustes" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="22" Margin="0,18,0,0">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Identidad"/>
+              <Border Width="70" Height="70" CornerRadius="20" Background="#10141B" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" HorizontalAlignment="Left" Margin="0,14,0,0">
+                <Image Source="avares://TorettoLauncher/Assets/Brand/logo.png" Width="52" Height="52"/>
+              </Border>
+              <TextBlock Text="TorettoLauncher" FontSize="16" FontWeight="Bold" Margin="0,12,0,0"/>
+              <TextBlock Classes="small" Margin="0,4,0,0" Text="Launcher de Minecraft Java con servidor local, contenido y cosmética. El proyecto no usa recursos, código ni marca de RealMC."/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="22" Margin="0,18,0,0">
+            <StackPanel>
+              <TextBlock Classes="section-title" Text="Créditos"/>
+              <TextBlock Classes="small" Margin="0,8,0,0" Text="Interfaz y lógica de la app: TorettoLauncher."/>
+              <TextBlock Classes="small" Margin="0,6,0,0" Text="UI: Avalonia (MIT). Núcleo de Minecraft: CmlLib.Core (MIT)."/>
+              <TextBlock Classes="small" Margin="0,6,0,0" Text="El diseño se inspira en la estética de launchers modernos oscuros, sin copiar código ni assets de terceros."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

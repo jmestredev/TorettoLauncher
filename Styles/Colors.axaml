@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="BgBrush" Color="#07080A"/>
+  <SolidColorBrush x:Key="SidebarBrush" Color="#0B0D10"/>
+  <SolidColorBrush x:Key="PanelBrush" Color="#11141A"/>
+  <SolidColorBrush x:Key="PanelAltBrush" Color="#0D1015"/>
+  <SolidColorBrush x:Key="PanelHoverBrush" Color="#171B22"/>
+  <SolidColorBrush x:Key="StrokeBrush" Color="#222731"/>
+  <SolidColorBrush x:Key="StrokeSoftBrush" Color="#191D24"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#F3F5F8"/>
+  <SolidColorBrush x:Key="TextMutedBrush" Color="#9AA2B1"/>
+  <SolidColorBrush x:Key="TextDimBrush" Color="#707887"/>
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF6B00"/>
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF7C1F"/>
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#E85F00"/>
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#2A1708"/>
+  <SolidColorBrush x:Key="SuccessBrush" Color="#37D399"/>
+  <SolidColorBrush x:Key="DangerBrush" Color="#EF5350"/>
+  <SolidColorBrush x:Key="WindowButtonHoverBrush" Color="#1A1E25"/>
+  <SolidColorBrush x:Key="WindowCloseHoverBrush" Color="#D92D2D"/>
+  <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#FF6B00" Offset="0"/>
+    <GradientStop Color="#FF9A3D" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="HeroFade" StartPoint="0%,0%" EndPoint="100%,0%">
+    <GradientStop Color="#E607080A" Offset="0"/>
+    <GradientStop Color="#9907080A" Offset="0.42"/>
+    <GradientStop Color="#0007080A" Offset="1"/>
+  </LinearGradientBrush>
+</ResourceDictionary>

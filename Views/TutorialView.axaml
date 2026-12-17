@@ -1,0 +1,186 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TorettoLauncher.ViewModels"
+             x:Class="TorettoLauncher.Views.TutorialView"
+             x:DataType="vm:TutorialViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="1460"
+                HorizontalAlignment="Left"
+                Margin="28,24,28,30">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Classes="page-title" Text="Tutorial"/>
+          <TextBlock Classes="page-subtitle"
+                     Margin="0,6,0,0"
+                     Text="Aprendé a jugar, instalar mods, crear servidores e invitar amigos paso a paso. Recorré los pasos y volvé cuando quieras."/>
+        </StackPanel>
+        <Button Grid.Column="1"
+                Classes="tbtn secondary"
+                Content="Volver a Inicio"
+                Command="{Binding CloseCommand}"
+                VerticalAlignment="Center"
+                Margin="18,0,0,0"/>
+      </Grid>
+
+      <Grid ColumnDefinitions="252,*" Margin="0,18,0,0">
+        <Border Classes="card" Padding="14">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="eyebrow" Text="GUÍA PRÁCTICA"/>
+              <TextBlock Grid.Column="1"
+                         Text="{Binding ProgressLabel}"
+                         FontSize="10"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource TextMutedBrush}"
+                         LetterSpacing="0.6"
+                         VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock Classes="small"
+                       Margin="0,4,0,10"
+                       FontSize="11"
+                       Text="Elegí un paso o avanzá con Siguiente."/>
+
+            <ListBox ItemsSource="{Binding Steps}"
+                     SelectedItem="{Binding CurrentStep, Mode=TwoWay}"
+                     SelectionMode="Single">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="8"/>
+                  <Setter Property="Margin" Value="0,0,0,4"/>
+                  <Setter Property="CornerRadius" Value="12"/>
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TutorialStepViewModel">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="30"
+                            Height="30"
+                            CornerRadius="15"
+                            Background="#10141B"
+                            BorderBrush="{StaticResource StrokeBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Number}"
+                                 FontSize="10"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource AccentBrush}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
+                      <TextBlock Text="{Binding RailTitle}"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding RailHint}"
+                                 Classes="small"
+                                 FontSize="10"
+                                 TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Margin="18,0,0,0" Padding="18">
+          <Grid RowDefinitions="*,Auto">
+            <Grid ColumnDefinitions="380,*" VerticalAlignment="Center">
+              <Border Width="380"
+                      Height="224"
+                      CornerRadius="14"
+                      ClipToBounds="True"
+                      Background="#0B0D11"
+                      BorderBrush="{StaticResource StrokeBrush}"
+                      BorderThickness="1"
+                      VerticalAlignment="Top">
+                <Image Source="{Binding CurrentStep.Image}"
+                       Stretch="UniformToFill"
+                       AutomationProperties.Name="{Binding CurrentStep.Title}"/>
+              </Border>
+
+              <StackPanel Grid.Column="1" Margin="22,0,0,0">
+                <TextBlock Classes="eyebrow"
+                           Text="{Binding CurrentStep.Eyebrow}"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding CurrentStep.Title}"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           TextWrapping="Wrap"
+                           Margin="0,5,0,0"/>
+                <TextBlock Classes="small"
+                           Text="{Binding CurrentStep.Description}"
+                           FontSize="12.5"
+                           Margin="0,8,0,0"/>
+
+                <ItemsControl ItemsSource="{Binding CurrentStep.Bullets}" Margin="0,10,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TutorialBullet">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,5">
+                        <Border Width="4"
+                                Height="4"
+                                CornerRadius="2"
+                                Background="{StaticResource AccentBrush}"
+                                VerticalAlignment="Center"
+                                Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1"
+                                   Classes="small"
+                                   Text="{Binding Text}"
+                                   FontSize="11.5"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Background="#15110C"
+                        BorderBrush="#3A2A18"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="11,9"
+                        Margin="0,9,0,0">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Text="TIP"
+                               FontSize="9"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}"
+                               LetterSpacing="0.8"
+                               VerticalAlignment="Top"
+                               Margin="0,2,10,0"/>
+                    <TextBlock Grid.Column="1"
+                               Classes="small"
+                               Text="{Binding CurrentStep.Tip}"
+                               FontSize="11.5"/>
+                  </Grid>
+                </Border>
+
+                <Button Classes="tbtn primary"
+                        Content="{Binding CurrentStep.ActionLabel}"
+                        Command="{Binding GoToSectionCommand}"
+                        HorizontalAlignment="Left"
+                        Padding="15,8"
+                        Margin="0,12,0,0"/>
+              </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0">
+              <Button Classes="tbtn secondary"
+                      Content="Anterior"
+                      Command="{Binding PreviousCommand}"
+                      IsEnabled="{Binding CanGoPrevious}"
+                      Padding="16,9"/>
+              <Button Grid.Column="2"
+                      Classes="tbtn primary"
+                      Content="{Binding NextLabel}"
+                      Command="{Binding NextCommand}"
+                      Padding="18,9"/>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
