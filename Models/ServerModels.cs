@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace TorettoLauncher.Models;
@@ -53,8 +54,58 @@ public sealed class ServerCreateRequest
     public string Motd { get; set; } = "Servidor de TorettoLauncher";
     public int MaxPlayers { get; set; } = 20;
     public bool EulaAccepted { get; set; }
+    public string LoaderVersionOverride { get; set; } = string.Empty;
 }
 
 public sealed record ServerInstallProgress(double Percent, string Message);
 
 public sealed record ServerKindOption(ServerKind Kind, string Name, string Description);
+
+public sealed record InstalledModpackOption(
+    string InstanceId,
+    string Name,
+    string MinecraftVersion,
+    string Loader,
+    string LoaderVersion,
+    string? SourceProjectId,
+    string? SourceVersionId,
+    int ModsCount,
+    ServerKind? TargetKind,
+    string? UnavailableReason)
+{
+    private static readonly CultureInfo NumberCulture = CultureInfo.GetCultureInfo("es-AR");
+
+    [JsonIgnore]
+    public bool CanCreateServer => TargetKind is not null && string.IsNullOrWhiteSpace(UnavailableReason);
+
+    [JsonIgnore]
+    public bool HasUnavailableReason => !CanCreateServer && !string.IsNullOrWhiteSpace(UnavailableReason);
+
+    [JsonIgnore]
+    public string ActionLabel => CanCreateServer ? "Crear servidor" : "No disponible";
+
+    [JsonIgnore]
+    public string ModsLabel => ModsCount == 1
+        ? "1 mod"
+        : $"{ModsCount.ToString("N0", NumberCulture)} mods";
+
+    [JsonIgnore]
+    public string VersionLine
+    {
+        get
+        {
+            var loader = string.IsNullOrWhiteSpace(LoaderVersion)
+                ? Loader
+                : $"{Loader} {LoaderVersion}";
+            if (string.IsNullOrWhiteSpace(loader))
+            {
+                return $"Minecraft {MinecraftVersion}";
+            }
+
+            return $"{loader} · Minecraft {MinecraftVersion}";
+        }
+    }
+
+    [JsonIgnore]
+    public string DetailLine => $"{VersionLine} · {ModsLabel}";
+}

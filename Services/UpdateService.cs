@@ -744,7 +744,7 @@ public sealed record UpdateInfo(string VersionLabel, string Tag, string Installe
 
 /// <summary>
 /// Versión semántica simple: núcleo numérico (1 a 4 partes) y pre-release opcional.
-/// Acepta tags como "v1.0.1Beta" o "1.0.2"; en la comparación una versión estable
+/// Acepta tags como "v1.0.2Beta" o "1.0.2"; en la comparación una versión estable
 /// es mayor que sus pre-releases y se ignoran los metadatos tras '+'.
 /// </summary>
 public readonly struct UpdateVersion : IComparable<UpdateVersion>, IEquatable<UpdateVersion>

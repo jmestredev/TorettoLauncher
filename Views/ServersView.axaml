@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TorettoLauncher.ViewModels"
+             xmlns:models="using:TorettoLauncher.Models"
              x:Class="TorettoLauncher.Views.ServersView"
              x:DataType="vm:ServersViewModel">
   <Grid>
@@ -19,6 +20,65 @@
                   VerticalAlignment="Center"
                   Command="{Binding OpenCreateServerCommand}"/>
         </Grid>
+
+        <Border Classes="card"
+                Padding="18"
+                Margin="0,18,0,0"
+                IsVisible="{Binding HasInstalledModpacks}">
+          <StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="icon-badge" Width="40" Height="40" CornerRadius="12">
+                <TextBlock Text="&#xE8F1;" Classes="orange-glyph" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                <TextBlock Classes="eyebrow" Text="MODPACKS INSTALADOS"/>
+                <TextBlock Classes="card-title" Text="Creá un servidor desde un modpack que ya tenés"/>
+                <TextBlock Classes="small"
+                           Margin="0,3,0,0"
+                           TextWrapping="Wrap"
+                           Text="Detectamos estos modpacks en tus instancias de Jugar. El launcher crea el servidor con la misma versión, loader y archivos de servidor."/>
+              </StackPanel>
+              <Button Grid.Column="2"
+                      Classes="tbtn ghost"
+                      Content="Actualizar"
+                      Command="{Binding ReloadInstalledModpacksCommand}"
+                      VerticalAlignment="Top"
+                      Margin="14,0,0,0"/>
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding InstalledModpacks}" Margin="0,14,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:InstalledModpackOption">
+                  <Border Classes="card-soft" Padding="12" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource AccentSoftBrush}">
+                        <TextBlock Text="&#xE8F1;" Classes="orange-glyph" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding DetailLine}" Classes="small" FontSize="10.5" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding UnavailableReason}"
+                                   IsVisible="{Binding HasUnavailableReason}"
+                                   Classes="small"
+                                   Foreground="{StaticResource TextDimBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0"/>
+                      </StackPanel>
+                      <Button Grid.Column="2"
+                              Classes="tbtn primary"
+                              Content="{Binding ActionLabel}"
+                              IsEnabled="{Binding CanCreateServer}"
+                              Click="OnCreateServerFromModpackClick"
+                              VerticalAlignment="Center"
+                              Margin="14,0,0,0"
+                              Padding="14,8"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
 
         <Border Classes="card"
                 Padding="14"
@@ -418,7 +478,28 @@
               <TextBox AutomationProperties.AutomationId="server-name" Text="{Binding EditorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="32"/>
             </StackPanel>
 
-            <StackPanel IsVisible="{Binding IsCreating}" Margin="0,14,0,0">
+            <Border Classes="card-soft"
+                    Padding="12"
+                    Margin="0,14,0,0"
+                    IsVisible="{Binding HasEditorModpackSource}">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="icon-badge" Width="36" Height="36" CornerRadius="11">
+                  <TextBlock Text="&#xE8F1;" Classes="orange-glyph" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                  <TextBlock Classes="field-label" Text="MODPACK DETECTADO"/>
+                  <TextBlock Text="{Binding EditorModpackSource.Name}" FontSize="13" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding EditorModpackSource.DetailLine}" Classes="small" Margin="0,2,0,0"/>
+                  <TextBlock Classes="small"
+                             Foreground="{StaticResource TextDimBrush}"
+                             TextWrapping="Wrap"
+                             Margin="0,4,0,0"
+                             Text="La versión, el tipo y los mods se configuran automáticamente al crear el servidor."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel IsVisible="{Binding IsManualServerSetup}" Margin="0,14,0,0">
               <TextBlock Classes="field-label" Text="VERSIÓN DE MINECRAFT"/>
               <Grid ColumnDefinitions="*,Auto">
                 <ComboBox ItemsSource="{Binding EditorVersions}"

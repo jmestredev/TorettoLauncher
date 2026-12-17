@@ -23,6 +23,7 @@ public partial class ServersViewModel : ViewModelBase
 
     public ObservableCollection<ServerItemViewModel> Servers { get; } = [];
     public ObservableCollection<VersionOption> EditorVersions { get; } = [];
+    public ObservableCollection<InstalledModpackOption> InstalledModpacks { get; } = [];
 
     public IReadOnlyList<ServerKindOption> EditorKinds { get; } =
     [
@@ -68,6 +69,9 @@ public partial class ServersViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial ServerKindOption? EditorSelectedKind { get; set; }
+
+    [ObservableProperty]
+    public partial InstalledModpackOption? EditorModpackSource { get; set; }
 
     [ObservableProperty]
     public partial bool IsEditorBusy { get; set; }
@@ -118,8 +122,11 @@ public partial class ServersViewModel : ViewModelBase
 
     public bool HasServers => Servers.Count > 0;
     public bool HasNoServers => !HasServers;
+    public bool HasInstalledModpacks => InstalledModpacks.Count > 0;
     public bool HasEditorError => !string.IsNullOrEmpty(EditorError);
     public bool IsCreating => !IsEditing;
+    public bool HasEditorModpackSource => EditorModpackSource is not null;
+    public bool IsManualServerSetup => IsCreating && !HasEditorModpackSource;
     public bool ShowEditorEula => IsCreating;
     public bool EditorVersionPickerEnabled => !IsLoadingVersions && !IsEditorBusy;
     public bool CanSaveEditor => !IsEditorBusy && !IsLoadingVersions && (IsEditing || EditorSelectedVersion is not null);
@@ -151,12 +158,14 @@ public partial class ServersViewModel : ViewModelBase
         _servers = servers;
         _playit = playit;
         Servers.CollectionChanged += OnServersChanged;
+        InstalledModpacks.CollectionChanged += OnInstalledModpacksChanged;
 
         foreach (var instance in _servers.LoadServers())
         {
             Servers.Add(new ServerItemViewModel(instance, _servers));
         }
 
+        RefreshInstalledModpacks();
         SelectedServer = Servers.FirstOrDefault();
 
         if (_playit.HasSecret)
@@ -184,13 +193,25 @@ public partial class ServersViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoServers));
     }
 
+    private void OnInstalledModpacksChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(HasInstalledModpacks));
+    }
+
     partial void OnIsEditingChanged(bool value)
     {
         OnPropertyChanged(nameof(IsCreating));
+        OnPropertyChanged(nameof(IsManualServerSetup));
         OnPropertyChanged(nameof(ShowEditorEula));
         OnPropertyChanged(nameof(EditorSaveLabel));
         OnPropertyChanged(nameof(CanSaveEditor));
         OnPropertyChanged(nameof(ShowNoVersionsMessage));
+    }
+
+    partial void OnEditorModpackSourceChanged(InstalledModpackOption? value)
+    {
+        OnPropertyChanged(nameof(HasEditorModpackSource));
+        OnPropertyChanged(nameof(IsManualServerSetup));
     }
 
     partial void OnPlayitErrorChanged(string? value)
@@ -477,6 +498,52 @@ public partial class ServersViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanCancelEditor));
     }
 
+    public void RefreshInstalledModpacks()
+    {
+        var options = _servers.GetInstalledModpackOptions();
+        InstalledModpacks.Clear();
+        foreach (var option in options)
+        {
+            InstalledModpacks.Add(option);
+        }
+    }
+
+    [RelayCommand]
+    private void ReloadInstalledModpacks()
+    {
+        RefreshInstalledModpacks();
+    }
+
+    public void OpenCreateServerFromModpack(InstalledModpackOption modpack)
+    {
+        if (!modpack.CanCreateServer || modpack.TargetKind is not { } targetKind || IsEditorBusy)
+        {
+            return;
+        }
+
+        var kindOption = EditorKinds.FirstOrDefault(kind => kind.Kind == targetKind);
+        if (kindOption is null)
+        {
+            return;
+        }
+
+        ClearEditor();
+        IsEditing = false;
+        EditorTitle = "Servidor desde modpack";
+        EditorName = BuildUniqueServerName(modpack.Name);
+        EditorPort = GetNextFreePort().ToString();
+        EditorRamMb = "4096";
+        EditorMaxPlayers = "20";
+        EditorMotd = Truncate($"Servidor de {modpack.Name}", 120);
+        EditorEulaAccepted = false;
+        EditorExistingVersion = string.Empty;
+        EditorExistingKind = string.Empty;
+        EditorSelectedKind = kindOption;
+        EditorSelectedVersion = new VersionOption(modpack.MinecraftVersion, "release", DateTimeOffset.UtcNow);
+        EditorModpackSource = modpack;
+        IsEditorOpen = true;
+    }
+
     [RelayCommand]
     private async Task OpenCreateServerAsync()
     {
@@ -647,10 +714,13 @@ public partial class ServersViewModel : ViewModelBase
                 EditorStatus = update.Message;
             });
 
-            var created = await _servers.CreateServerAsync(request, progress, CancellationToken.None);
+            var created = EditorModpackSource is { } modpackSource
+                ? await _servers.CreateServerFromModpackAsync(modpackSource, request, progress, CancellationToken.None)
+                : await _servers.CreateServerAsync(request, progress, CancellationToken.None);
             var item = new ServerItemViewModel(created, _servers);
             Servers.Add(item);
             SelectedServer = item;
+            EditorModpackSource = null;
             IsEditorOpen = false;
         }
         catch (Exception ex)
@@ -712,7 +782,39 @@ public partial class ServersViewModel : ViewModelBase
         EditorProgress = 0;
         EditorSelectedVersion = null;
         EditorSelectedKind = null;
+        EditorModpackSource = null;
         EditorEulaAccepted = false;
+    }
+
+    private string BuildUniqueServerName(string baseName)
+    {
+        var root = (baseName ?? string.Empty).Trim();
+        if (root.Length < 2)
+        {
+            root = "Servidor de modpack";
+        }
+
+        root = Truncate(root, 32);
+        var candidate = root;
+        var suffixNumber = 2;
+        while (Servers.Any(server => string.Equals(server.Name, candidate, StringComparison.OrdinalIgnoreCase)))
+        {
+            var suffix = $" {suffixNumber}";
+            candidate = Truncate(root, 32 - suffix.Length) + suffix;
+            suffixNumber++;
+        }
+
+        return candidate;
+    }
+
+    private static string Truncate(string value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length <= maxLength)
+        {
+            return value;
+        }
+
+        return value[..maxLength].TrimEnd();
     }
 
     private int GetNextFreePort()

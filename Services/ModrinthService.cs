@@ -41,11 +41,11 @@ public sealed class ModrinthService
     {
         _minecraft = minecraft;
         _http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher; local development)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher; local development)");
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
         _imageHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        _imageHttp.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher; local development)");
+        _imageHttp.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher; local development)");
         _imageHttp.DefaultRequestHeaders.Accept.ParseAdd("image/*");
         _imageCacheDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

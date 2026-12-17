@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -20,6 +21,7 @@ public sealed class ModpackService
     private readonly InstanceManagerService _instances;
     private readonly HttpClient _http;
     private readonly string _cacheDirectory;
+    private readonly string _serverArchiveDirectory;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -31,13 +33,15 @@ public sealed class ModpackService
         _minecraft = minecraft;
         _instances = instances;
         _http = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher)");
         _cacheDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "TorettoLauncher",
             "cache",
             "modpacks");
+        _serverArchiveDirectory = Path.Combine(_cacheDirectory, "server");
         Directory.CreateDirectory(_cacheDirectory);
+        Directory.CreateDirectory(_serverArchiveDirectory);
     }
 
     public async Task<ModpackInstallResult> InstallAsync(
@@ -74,7 +78,9 @@ public sealed class ModpackService
             version.Id);
         try
         {
-            return await InstallFromArchiveAsync(archivePath, source, status, cancellationToken);
+            var result = await InstallFromArchiveAsync(archivePath, source, status, cancellationToken);
+            TryCacheServerArchive(archivePath, result.InstanceId);
+            return result;
         }
         finally
         {
@@ -114,7 +120,115 @@ public sealed class ModpackService
             $"local:{hash}",
             null,
             null);
-        return await InstallFromArchiveAsync(archivePath, source, status, cancellationToken);
+        var result = await InstallFromArchiveAsync(archivePath, source, status, cancellationToken);
+        TryCacheServerArchive(archivePath, result.InstanceId);
+        return result;
+    }
+
+    /// <summary>
+    /// Detecta instancias locales instaladas como modpack para ofrecer la creación de un servidor.
+    /// </summary>
+    public IReadOnlyList<InstalledModpackOption> GetInstalledModpackOptions()
+    {
+        var options = new List<InstalledModpackOption>();
+
+        foreach (var instance in _instances.GetInstances())
+        {
+            if (string.IsNullOrWhiteSpace(instance.RemoteAddress) is false || !IsModpackInstance(instance))
+            {
+                continue;
+            }
+
+            var targetKind = GetServerKind(instance.Loader);
+            string? unavailableReason = null;
+            if (targetKind is null)
+            {
+                unavailableReason = string.Equals(instance.Loader, "Quilt", StringComparison.OrdinalIgnoreCase)
+                    ? "Quilt todavía no se puede iniciar como servidor. Usá un modpack Fabric, Forge o NeoForge."
+                    : "Este modpack usa un loader que todavía no se puede iniciar como servidor.";
+            }
+            else if (string.IsNullOrWhiteSpace(instance.MinecraftVersion))
+            {
+                unavailableReason = "El modpack no tiene una versión de Minecraft registrada.";
+            }
+            else if (!HasServerArchiveSource(instance))
+            {
+                unavailableReason =
+                    "No encontramos el .mrpack original. Reimportá el modpack desde Contenido → Modpacks para habilitar la creación del servidor.";
+            }
+
+            options.Add(new InstalledModpackOption(
+                instance.Id,
+                instance.Name,
+                instance.MinecraftVersion,
+                instance.Loader,
+                instance.LoaderVersion,
+                instance.SourceProjectId,
+                instance.SourceVersionId,
+                CountMods(instance.Id),
+                targetKind,
+                unavailableReason));
+        }
+
+        return options
+            .OrderByDescending(option => option.CanCreateServer)
+            .ThenBy(option => option.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Devuelve una copia local del .mrpack del modpack para instalar sus archivos de servidor.
+    /// Si el modpack vino de Modrinth y no tiene copia guardada, descarga la versión exacta.
+    /// </summary>
+    public async Task<string> EnsureServerArchiveAsync(
+        InstalledModpackOption modpack,
+        IProgress<string>? status,
+        CancellationToken cancellationToken = default)
+    {
+        if (!modpack.CanCreateServer)
+        {
+            throw new InvalidOperationException(
+                modpack.UnavailableReason ?? "Este modpack no se puede usar para crear un servidor.");
+        }
+
+        var destination = GetServerArchiveCachePath(modpack.InstanceId);
+        if (File.Exists(destination) && new FileInfo(destination).Length > 0)
+        {
+            status?.Report($"Usando el paquete guardado de {modpack.Name}...");
+            return destination;
+        }
+
+        if (string.IsNullOrWhiteSpace(modpack.SourceProjectId) ||
+            string.IsNullOrWhiteSpace(modpack.SourceVersionId))
+        {
+            throw new InvalidOperationException(
+                "No encontramos el archivo .mrpack original del modpack. Reimportalo desde Contenido → Modpacks para habilitar la creación del servidor.");
+        }
+
+        status?.Report($"Descargando el paquete de {modpack.Name} desde Modrinth...");
+        var version = await FindVersionAsync(
+            modpack.SourceProjectId,
+            modpack.SourceVersionId,
+            cancellationToken);
+        if (version is null)
+        {
+            throw new InvalidOperationException(
+                $"No se encontró la versión {modpack.SourceVersionId} del modpack en Modrinth.");
+        }
+
+        var file = version.Files
+            .OrderByDescending(f => f.Filename.EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(f => f.Primary)
+            .FirstOrDefault();
+        if (file is null || string.IsNullOrWhiteSpace(file.Url))
+        {
+            throw new InvalidOperationException(
+                $"La versión del modpack {modpack.Name} no tiene un archivo .mrpack descargable.");
+        }
+
+        Directory.CreateDirectory(_serverArchiveDirectory);
+        await DownloadFileAsync(file, destination, cancellationToken);
+        return destination;
     }
 
     public async Task<LocalModpackInfo> ReadLocalInfoAsync(
@@ -173,6 +287,84 @@ public sealed class ModpackService
         await ExtractOverridesAsync(archive, "overrides", filesRoot, cancellationToken);
         await ExtractOverridesAsync(archive, "server-overrides", filesRoot, cancellationToken);
         return installed;
+    }
+
+    private static bool IsModpackInstance(ClientInstance instance)
+    {
+        return instance.Id.StartsWith("mp-", StringComparison.OrdinalIgnoreCase) ||
+               !string.IsNullOrWhiteSpace(instance.SourceProjectId) ||
+               !string.IsNullOrWhiteSpace(instance.SourceVersionId);
+    }
+
+    private static ServerKind? GetServerKind(string loader)
+    {
+        return loader.Trim().ToLowerInvariant() switch
+        {
+            "fabric" => ServerKind.Fabric,
+            "forge" => ServerKind.Forge,
+            "neoforge" => ServerKind.NeoForge,
+            _ => null,
+        };
+    }
+
+    private int CountMods(string instanceId)
+    {
+        var directory = Path.Combine(_instances.GetInstanceDirectory(instanceId), "mods");
+        try
+        {
+            return Directory.EnumerateFiles(directory, "*.jar", SearchOption.TopDirectoryOnly).Count();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"No se pudieron contar los mods de {instanceId}: {ex}");
+            return 0;
+        }
+    }
+
+    private bool HasServerArchiveSource(ClientInstance instance)
+    {
+        if (!string.IsNullOrWhiteSpace(instance.SourceProjectId) &&
+            !string.IsNullOrWhiteSpace(instance.SourceVersionId))
+        {
+            return true;
+        }
+
+        try
+        {
+            var cached = GetServerArchiveCachePath(instance.Id);
+            return File.Exists(cached) && new FileInfo(cached).Length > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private string GetServerArchiveCachePath(string instanceId)
+    {
+        return Path.Combine(_serverArchiveDirectory, Sanitize(instanceId) + ".mrpack");
+    }
+
+    private void TryCacheServerArchive(string archivePath, string instanceId)
+    {
+        try
+        {
+            var destination = GetServerArchiveCachePath(instanceId);
+            if (string.Equals(
+                    Path.GetFullPath(archivePath),
+                    Path.GetFullPath(destination),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(_serverArchiveDirectory);
+            File.Copy(archivePath, destination, overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"No se pudo guardar el .mrpack para el servidor de {instanceId}: {ex}");
+        }
     }
 
     private static async Task<ModpackIndex> ReadIndexAsync(
@@ -325,6 +517,23 @@ public sealed class ModpackService
             .OrderByDescending(v => string.Equals(v.VersionType, "release", StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(v => v.DatePublished)
             .FirstOrDefault();
+    }
+
+    private async Task<ModrinthVersionDto?> FindVersionAsync(
+        string projectId,
+        string versionId,
+        CancellationToken cancellationToken)
+    {
+        using var response = await _http.GetAsync(
+            $"https://api.modrinth.com/v2/project/{Uri.EscapeDataString(projectId)}/version/{Uri.EscapeDataString(versionId)}",
+            cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        var json = await response.Content.ReadAsStringAsync(cancellationToken);
+        return JsonSerializer.Deserialize<ModrinthVersionDto>(json, JsonOptions);
     }
 
     private async Task InstallModpackFileAsync(

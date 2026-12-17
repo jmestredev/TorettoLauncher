@@ -97,16 +97,16 @@ th { background: #f9fafb; color: #111827; }
 </style>
 </head>
 <body>
-<h1 id="torettolauncher-101beta-tutorial-de-uso">TorettoLauncher 1.0.1Beta — Tutorial de uso</h1>
+<h1 id="torettolauncher-102beta-tutorial-de-uso">TorettoLauncher 1.0.2Beta — Tutorial de uso</h1>
 <p><img alt="Inicio de TorettoLauncher" src="screenshots/home.png" /></p>
 <p><em>Inicio de TorettoLauncher, con la guía rápida y la barra de navegación.</em></p>
 <p>TorettoLauncher es un launcher nativo de <strong>Minecraft: Java Edition</strong> para Windows. No necesita cuenta premium, no usa WebView y no abre un navegador para funcionar. La interfaz está pensada para tener todo a mano: cuenta, versiones, loaders, contenido, servidores, cosméticos y ajustes.</p>
 <p>Esta guía recorre las tareas más comunes, de la primera vez que abrís el launcher hasta cómo invitás amigos a tu servidor.</p>
 <blockquote>
-<p><strong>Versión de esta guía:</strong> 1.0.1Beta<br />
+<p><strong>Versión de esta guía:</strong> 1.0.2Beta<br />
 <strong>Descargar:</strong> <a href="https://github.com/jmestredev/TorettoLauncher/releases/latest">GitHub Releases</a> — Setup por usuario.<br />
 <strong>Video de la interfaz:</strong> <a href="ui-demo.mp4">ui-demo.mp4</a> — muestra el hover de las tarjetas, el clic en toda la tarjeta, la transición de página y el regreso con <code>Ctrl+1</code>.<br />
-<strong>Video completo de funciones:</strong> <a href="TorettoLauncher-funciones-0.17.0.mp4">TorettoLauncher-funciones-0.17.0.mp4</a> — recorrido de 2:02 con narración; corresponde a la versión 0.17.0 y las novedades de 1.0.1Beta están descritas en esta guía.</p>
+<strong>Video completo de funciones:</strong> <a href="TorettoLauncher-funciones-0.17.0.mp4">TorettoLauncher-funciones-0.17.0.mp4</a> — recorrido de 2:02 con narración; corresponde a la versión 0.17.0 y las novedades de 1.0.2Beta están descritas en esta guía.</p>
 </blockquote>
 <h2 id="contenido">Contenido</h2>
 <ol>
@@ -136,7 +136,7 @@ th { background: #f9fafb; color: #111827; }
 <h2 id="2-abrir-el-launcher">2. Abrir el launcher</h2>
 <p>Si ya ejecutaste el instalador, abrí <strong>TorettoLauncher</strong> desde el menú Inicio. Para instalarlo desde cero:</p>
 <ol>
-<li>Descargá <code>TorettoLauncher-Setup-1.0.1Beta.exe</code> desde <a href="https://github.com/jmestredev/TorettoLauncher/releases/latest">GitHub Releases</a>.</li>
+<li>Descargá <code>TorettoLauncher-Setup-1.0.2Beta.exe</code> desde <a href="https://github.com/jmestredev/TorettoLauncher/releases/latest">GitHub Releases</a>.</li>
 <li>Ejecutalo y seguí el asistente. La instalación es por usuario y no necesita permisos de administrador.</li>
 <li>La app queda instalada en <code>%LOCALAPPDATA%\Programs\TorettoLauncher</code>; a partir de esta versión se actualiza automáticamente al cerrar el launcher cuando hay una versión nueva.</li>
 </ol>
@@ -229,7 +229,18 @@ th { background: #f9fafb; color: #111827; }
 <p><img alt="Servidores Forge y NeoForge creados desde el launcher" src="screenshots/servers-modded.png" /></p>
 <p><em>Los servidores Forge y NeoForge se instalan y administran desde el launcher.</em></p>
 <p>Con el servidor seleccionado podés iniciarlo, detenerlo, abrir su carpeta, abrir la carpeta de contenido y usar la consola para enviar comandos en vivo. Al cerrar el launcher, los servidores se cierran de forma ordenada.</p>
-<h3 id="61-importar-un-modpack-en-un-servidor">6.1 Importar un modpack en un servidor</h3>
+<h3 id="61-crear-un-servidor-desde-un-modpack-detectado">6.1 Crear un servidor desde un modpack detectado</h3>
+<p>Si ya instalaste un modpack en <strong>Jugar</strong>, al entrar a <strong>Servidores</strong> el launcher lo detecta automáticamente y muestra la tarjeta <strong>Modpacks instalados</strong>. Ahí aparecen el nombre del pack, su versión de Minecraft, el loader y la cantidad de mods. Hacé clic en <strong>Crear servidor</strong>:</p>
+<ol>
+<li>Se abre el asistente con la versión de Minecraft y el tipo de servidor ya completados según el modpack.</li>
+<li>Elegí nombre, puerto, RAM y jugadores. Aceptá el EULA y hacé clic en <strong>Crear servidor</strong>.</li>
+<li>El launcher crea el servidor con el loader exacto del pack, descarga su <code>.mrpack</code> original (o usa la copia guardada) e instala solo los mods y configs del lado servidor. Puede tardar si el modpack tiene muchos mods.</li>
+</ol>
+<p>Los packs de Modrinth descargan la versión exacta que tenés instalada. Los packs importados localmente guardan una copia del <code>.mrpack</code> para reutilizarla. Si un pack aparece con <strong>No disponible</strong>, el motivo se muestra debajo: por ejemplo, Quilt todavía no se puede usar como servidor, o un pack local viejo necesita reimportarse para guardar su <code>.mrpack</code>.</p>
+<blockquote>
+<p>El servidor hereda la versión y el loader del modpack; el launcher no mezcla archivos de otras instancias.</p>
+</blockquote>
+<h3 id="62-importar-un-modpack-en-un-servidor">6.2 Importar un modpack en un servidor</h3>
 <p>En la ficha de un servidor <strong>Fabric, Forge o NeoForge</strong> aparece el botón <strong>Importar modpack .mrpack</strong>. El launcher:</p>
 <ul>
 <li>descarga los mods del lado servidor;</li>
@@ -242,7 +253,7 @@ th { background: #f9fafb; color: #111827; }
 <p>Los servidores <strong>Fabric, Forge y NeoForge</strong> usan <code>online-mode=true</code> y el gateway de TorettoLauncher para compartir contenido y skins entre jugadores que entren con el launcher. Los servidores <strong>Vanilla y Paper</strong> quedan en modo offline y no sincronizan contenido ni comparten skins automáticamente. Un servidor externo sin gateway tampoco se puede sincronizar.</p>
 <p>Para invitar amigos en la misma red, iniciá el servidor y compartí la dirección que muestra su ficha: la IP local y el puerto. El botón <strong>Copiar</strong> la deja en el portapapeles. Si Windows pregunta, permití el paso por el firewall.</p>
 <p><img alt="Dirección para invitar amigos en la ficha del servidor" src="screenshots/server-invite.png" /></p>
-<h3 id="62-jugar-por-internet-con-playitgg">6.2 Jugar por Internet con playit.gg</h3>
+<h3 id="63-jugar-por-internet-con-playitgg">6.3 Jugar por Internet con playit.gg</h3>
 <p>En la ficha del servidor, la tarjeta <strong>Internet con playit.gg</strong> permite activar un túnel sin abrir puertos:</p>
 <ol>
 <li>Hacé clic en <strong>Activar túnel</strong>.</li>

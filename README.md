@@ -4,7 +4,7 @@ Launcher de **Minecraft: Java Edition** para Windows, construido como una **app 
 
 **Tutorial de uso:** [PDF](docs/TUTORIAL.pdf) · [Markdown](docs/TUTORIAL.md) · [Video de interfaz (31 s)](docs/ui-tutorial.mp4) · [Video completo de funciones (2:02, con narración)](docs/TorettoLauncher-funciones-0.17.0.mp4) · [Clip de animaciones](docs/ui-demo.mp4)
 
-**Descargar / instalar:** [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest). Descargá `TorettoLauncher-Setup-1.0.1Beta.exe` y ejecutalo; es una instalación por usuario que no necesita permisos de administrador.
+**Descargar / instalar:** [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest). Descargá `TorettoLauncher-Setup-1.0.2Beta.exe` y ejecutalo; es una instalación por usuario que no necesita permisos de administrador.
 
 **Publicar una versión futura:** [docs/RELEASING.md](docs/RELEASING.md) explica cómo compilar, subir el Setup y hacer que las copias instaladas se actualicen solas.
 
@@ -56,11 +56,11 @@ Launcher de **Minecraft: Java Edition** para Windows, construido como una **app 
 
 ![Otro jugador viendo la skin del segundo jugador](docs/screenshots/multiplayer-shared-skins-other.png)
 
-## Estado actual (v1.0.1Beta)
+## Estado actual (v1.0.2Beta)
 
 La app nativa ya puede lanzar Minecraft con una cuenta offline, administrar servidores locales, instalar modpacks, sincronizar automáticamente el contenido de un servidor y **llevar los cosméticos al juego en cualquier versión**: el catálogo de skins y capas de Mosaicary se previsualiza en 3D, se combina con las capas propias y se aplica en Minecraft (Vanilla, Fabric, Forge, NeoForge o Quilt) con authlib-injector y un servidor Yggdrasil local. En los servidores **Fabric, Forge y NeoForge de TorettoLauncher** la skin y la capa también se comparten entre todos los jugadores que entren con el launcher. El fork anterior basado en Tauri/SJMCL quedó archivado aparte como referencia y no forma parte de esta app.
 
-Esta versión suma el **catálogo navegable de contenido** (mods, texturas, shaders y modpacks con imágenes, detalle y “qué incluye”), el **túnel integrado de playit.gg** para invitar amigos por Internet sin abrir puertos, y **autoactualización desde GitHub Releases**. La instalación es por usuario y conserva cuentas, servidores e instancias. Notas de esta versión: [RELEASE-1.0.1Beta.md](docs/RELEASE-1.0.1Beta.md).
+Esta versión suma la **detección automática de modpacks instalados** para crear servidores desde la sección Servidores, además del **catálogo navegable de contenido** (mods, texturas, shaders y modpacks con imágenes, detalle y “qué incluye”), el **túnel integrado de playit.gg** para invitar amigos por Internet sin abrir puertos, y **autoactualización desde GitHub Releases**. La instalación es por usuario y conserva cuentas, servidores e instancias. Notas de esta versión: [RELEASE-1.0.2Beta.md](docs/RELEASE-1.0.2Beta.md).
 
 > Limitación del plan gratuito: el túnel Minecraft de playit.gg deja pasar el juego, pero no HTTP. La sincronización automática de mods/configs y las skins compartidas siguen funcionando en red local; para Internet hace falta abrir el puerto (directo) o un túnel TCP/HTTPS de playit Premium. El túnel está integrado y probado para la conexión de juego.
 
@@ -100,7 +100,8 @@ Esta versión suma el **catálogo navegable de contenido** (mods, texturas, shad
   - descarga del `.mrpack`, aplicación de `overrides` y `client-overrides`, e instalación en una **instancia aislada nueva**;
   - probada la importación local de modpacks Forge 67.0.6 y NeoForge 26.4.0.34-beta en 26.4, cada uno con su instancia y overrides propios;
   - instalación verificada de **Vulkan Optimized** para Minecraft 26.4 con Fabric 0.20.1;
-  - el juego abrió con **124 mods** cargados.
+  - el juego abrió con **124 mods** cargados;
+  - cada modpack instalado guarda una copia de su `.mrpack` en la caché local para reutilizarla al crear un servidor, incluso cuando el pack se importó desde un archivo local.
 - **Sincronización automática de servidores:**
   - los servidores **Fabric, Forge y NeoForge** publican automáticamente un manifiesto con su versión, loader, mods y configs;
   - el manifiesto y los archivos se sirven en el **mismo `IP:puerto` del juego** mediante un gateway que distingue HTTP de Minecraft y reenvía las conexiones del juego al servidor interno;
@@ -113,7 +114,8 @@ Esta versión suma el **catálogo navegable de contenido** (mods, texturas, shad
   - selector de versión, nombre, puerto, RAM, MOTD, máximo de jugadores y aceptación obligatoria del EULA;
   - descarga automática del servidor desde Mojang, PaperMC, Fabric, Forge y NeoForge;
   - **servidores Forge y NeoForge:** descarga y ejecuta el instalador oficial en modo headless, instala el loader recomendado, crea la carpeta `mods` y arranca el servidor con los archivos de argumentos del loader;
-  - **importación de modpack `.mrpack` en servidores Fabric, Forge y NeoForge:** detecta loaders y versiones, actualiza automáticamente la versión del loader del servidor si hace falta, descarga los mods del lado servidor (omite los marcados para cliente), y aplica `overrides` y `server-overrides`;
+  - **servidores desde modpacks instalados:** al entrar a Servidores se detectan las instancias de modpack de Jugar y se muestra una tarjeta con botón **Crear servidor**. El launcher crea el servidor con la versión y el loader exactos del pack, resuelve su `.mrpack` original (descarga la versión exacta de Modrinth o usa la copia guardada) e instala solo los archivos de servidor, omitiendo los marcados como cliente y aplicando `overrides` y `server-overrides`;
+  - **importación de modpack `.mrpack` en servidores Fabric, Forge y NeoForge:** sigue disponible para archivos locales; detecta loaders y versiones, actualiza automáticamente la versión del loader del servidor si hace falta, descarga los mods del lado servidor (omite los marcados para cliente), y aplica `overrides` y `server-overrides`;
   - `eula.txt` y `server.properties` generados con `white-list=false`; los servidores Fabric, Forge y NeoForge usan autenticación, sincronización de contenido y skins compartidas de TorettoLauncher (`online-mode=true`), mientras Vanilla y Paper quedan en modo offline;
   - **skins y capas compartidas en servidores Fabric, Forge y NeoForge:** el gateway expone una API Yggdrasil compartida en el mismo puerto del juego; cada jugador que entra con TorettoLauncher sube su skin/capa y el resto las ve en la partida;
   - **dirección para invitar amigos:** la ficha de cada servidor muestra la IP local y el puerto, con botón **Copiar** y un aviso para iniciar el servidor antes de compartirla;
@@ -159,7 +161,7 @@ Esta versión suma el **catálogo navegable de contenido** (mods, texturas, shad
 - Quilt en cliente se instala desde Jugar; en Minecraft 26.3 el arranque falló por una limitación de Quilt (su ASM no soporta Java 25). Forge 26.4 y NeoForge 26.4 sí arrancan en cliente, y sus servidores 26.4 arrancan y crean mundo correctamente.
 - El gateway no usa autenticación ni cifrado: cualquiera que conozca la IP puede descargar los mods y configs publicados. Usalo solo con personas de confianza y revisá qué hay en `config` antes de compartir (puede contener tokens o contraseñas de mods).
 - El host debe permitir a **TorettoLauncher** a través del firewall de Windows para el puerto del servidor; Windows puede pedirlo la primera vez que inicia un servidor con gateway.
-- Los modpacks de cliente se pueden instalar desde Modrinth o importar localmente (Fabric, Forge, NeoForge o Quilt). En servidores, la importación de modpacks es local (`.mrpack`), funciona con Fabric, Forge y NeoForge, y actualiza el loader del servidor si hace falta; los paquetes Quilt todavía no se pueden usar como servidor. Reimportar un modpack no borra automáticamente mods o configs viejos que no estén en el nuevo paquete.
+- Los modpacks de cliente se pueden instalar desde Modrinth o importar localmente (Fabric, Forge, NeoForge o Quilt). En servidores se puede partir de un modpack detectado en Jugar (Fabric, Forge o NeoForge) o importar un `.mrpack` local. Los modpacks detectados usan el `.mrpack` original; los Quilt todavía no se pueden usar como servidor. Un modpack local importado antes de esta versión y sin copia del `.mrpack` puede aparecer como no disponible hasta reimportarlo. Reimportar un modpack no borra automáticamente mods o configs viejos que no estén en el nuevo paquete.
 - El registro de contenido instalado solo incluye lo que instaló TorettoLauncher en ese destino; los archivos preexistentes en las carpetas no aparecen en la lista, y las dependencias se registran como ítems separados (quitar una dependencia puede afectar a otros mods que la usen).
 - authlib-injector se descarga la primera vez que se usan los cosméticos y el servidor Yggdrasil local tiene que seguir activo mientras el launcher está abierto. Si no hay internet y el agente no está en caché, se intenta el respaldo de CustomSkinLoader en Fabric o el juego se inicia sin cosméticos.
 - El agente Java cubre versiones Vanilla y de loaders compatibles con authlib-injector 1.2.8; las versiones futuras de Minecraft pueden requerir una actualización del agente.
@@ -259,18 +261,18 @@ El tutorial escrito y el video siguen disponibles como material de apoyo.
 
 ## Instalación, actualización y desinstalación
 
-Artefactos de la versión **1.0.1Beta**:
+Artefactos de la versión **1.0.2Beta**:
 
-- **Setup para usuarios (recomendado):** publicado en [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest) como `TorettoLauncher-Setup-1.0.1Beta.exe`.
-- **Instalador portable:** `artifacts/TorettoLauncher-1.0.1Beta-portable.zip`.
-- **Build local del Setup:** `artifacts/installer/TorettoLauncher-Setup-1.0.1Beta.exe` (después de ejecutar `tools\build-release.ps1`).
+- **Setup para usuarios (recomendado):** publicado en [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest) como `TorettoLauncher-Setup-1.0.2Beta.exe`.
+- **Instalador portable:** `artifacts/TorettoLauncher-1.0.2Beta-portable.zip`.
+- **Build local del Setup:** `artifacts/installer/TorettoLauncher-Setup-1.0.2Beta.exe` (después de ejecutar `tools\build-release.ps1`).
 - Checksums: `artifacts/SHA256SUMS.txt`.
 
 Los binarios no están firmados. Windows puede mostrar SmartScreen al ejecutar un Setup descargado; se puede continuar con “Más información → Ejecutar de todas formas”. La instalación del Setup es por usuario y no necesita administrador. La firma de código queda pendiente.
 
 ![Setup de Inno Setup de TorettoLauncher](docs/screenshots/installer.png)
 
-*Pantalla del Setup de Inno Setup incluido como alternativa. En este equipo requiere firma de código para completar la instalación; el instalador portable es la ruta verificada.*
+*El Setup de Inno Setup instala por usuario. Si Windows muestra SmartScreen al ejecutarlo, se puede continuar con “Más información → Ejecutar de todas formas”.*
 
 Para instalar con el instalador portable, descomprimilo y ejecutá `INSTALAR.cmd` (o `powershell -ExecutionPolicy Bypass -File install.ps1`). El instalador:
 
@@ -293,7 +295,7 @@ powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 `
 El script publica el ejecutable, compila el setup de Inno Setup, arma el ZIP portable y actualiza `artifacts\SHA256SUMS.txt`. El instalador Inno Setup también se puede compilar solo con:
 
 ```powershell
-ISCC.exe installer\TorettoLauncher.iss /DMyAppVersion=1.0.1Beta /DMyAppVersionNumeric=1.0.1.0
+ISCC.exe installer\TorettoLauncher.iss /DMyAppVersion=1.0.2Beta /DMyAppVersionNumeric=1.0.2.0
 ```
 
 ## Estructura

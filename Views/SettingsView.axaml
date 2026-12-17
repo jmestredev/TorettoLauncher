@@ -137,7 +137,7 @@
               <Border Classes="divider" Margin="0,16,0,12"/>
               <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
                 <TextBlock Text="Versión" Classes="small"/>
-                <TextBlock Grid.Column="1" Text="1.0.1Beta" FontSize="12" FontWeight="SemiBold"/>
+                <TextBlock Grid.Column="1" Text="1.0.2Beta" FontSize="12" FontWeight="SemiBold"/>
               </Grid>
               <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
                 <TextBlock Text="UI" Classes="small"/>

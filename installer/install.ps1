@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '1.0.1Beta'
+$Version = '1.0.2Beta'
 $AppName = 'TorettoLauncher'
 $SourceDir = $PSScriptRoot
 $UninstallSource = Join-Path $SourceDir 'uninstall.ps1'

@@ -5,10 +5,10 @@
 
 #define MyAppName "TorettoLauncher"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.1Beta"
+  #define MyAppVersion "1.0.2Beta"
 #endif
 #ifndef MyAppVersionNumeric
-  #define MyAppVersionNumeric "1.0.1.0"
+  #define MyAppVersionNumeric "1.0.2.0"
 #endif
 #define MyAppPublisher "TorettoLauncher"
 #define MyAppExeName "TorettoLauncher.exe"

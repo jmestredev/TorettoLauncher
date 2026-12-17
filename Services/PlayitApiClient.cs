@@ -61,7 +61,7 @@ internal sealed class PlayitApiClient : IDisposable
             BaseAddress = new Uri(BaseAddress),
             Timeout = TimeSpan.FromSeconds(45),
         };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (tunnel integration)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (tunnel integration)");
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
 

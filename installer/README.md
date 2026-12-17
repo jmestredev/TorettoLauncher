@@ -18,12 +18,12 @@ powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 `
   -IsccPath "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 ```
 
-Eso publica `artifacts\win-x64\TorettoLauncher.exe`, compila `artifacts\installer\TorettoLauncher-Setup-1.0.1Beta.exe`, arma `artifacts\TorettoLauncher-1.0.1Beta-portable.zip` y escribe `artifacts\SHA256SUMS.txt`.
+Eso publica `artifacts\win-x64\TorettoLauncher.exe`, compila `artifacts\installer\TorettoLauncher-Setup-1.0.2Beta.exe`, arma `artifacts\TorettoLauncher-1.0.2Beta-portable.zip` y escribe `artifacts\SHA256SUMS.txt`.
 
 El setup de Inno Setup se puede compilar solo, después de publicar la app:
 
 ```powershell
-ISCC.exe installer\TorettoLauncher.iss /DMyAppVersion=1.0.1Beta /DMyAppVersionNumeric=1.0.1.0
+ISCC.exe installer\TorettoLauncher.iss /DMyAppVersion=1.0.2Beta /DMyAppVersionNumeric=1.0.2.0
 ```
 
 ## Flujo portable

@@ -41,7 +41,7 @@ public sealed class ServerSyncClientService
         _instances = instances;
         var handler = new HttpClientHandler { UseProxy = false };
         _http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(20) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher)");
     }
 
     private static string ConnectionErrorMessage(ServerEndpoint endpoint)

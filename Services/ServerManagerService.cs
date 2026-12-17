@@ -47,7 +47,7 @@ public sealed class ServerManagerService
             "servers");
         Directory.CreateDirectory(_serversDirectory);
         _http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta");
     }
 
     public IReadOnlyList<ServerInstance> LoadServers()
@@ -120,6 +120,9 @@ public sealed class ServerManagerService
         var jarFile = GetJarFileName(request.Kind);
         var fabricLoaderVersion = string.Empty;
         var loaderVersion = string.Empty;
+        var loaderVersionOverride = string.IsNullOrWhiteSpace(request.LoaderVersionOverride)
+            ? null
+            : request.LoaderVersionOverride.Trim();
 
         try
         {
@@ -134,13 +137,13 @@ public sealed class ServerManagerService
                     await DownloadPaperServerAsync(request.MinecraftVersion, Path.Combine(directory, jarFile), progress, cancellationToken);
                     break;
                 case ServerKind.Fabric:
-                    fabricLoaderVersion = await DownloadFabricServerAsync(request.MinecraftVersion, Path.Combine(directory, jarFile), progress, cancellationToken);
+                    fabricLoaderVersion = await DownloadFabricServerAsync(request.MinecraftVersion, Path.Combine(directory, jarFile), progress, cancellationToken, loaderVersionOverride);
                     break;
                 case ServerKind.Forge:
-                    loaderVersion = await InstallForgeServerAsync(request.MinecraftVersion, directory, progress, cancellationToken);
+                    loaderVersion = await InstallForgeServerAsync(request.MinecraftVersion, directory, progress, cancellationToken, loaderVersionOverride);
                     break;
                 case ServerKind.NeoForge:
-                    loaderVersion = await InstallNeoForgeServerAsync(request.MinecraftVersion, directory, progress, cancellationToken);
+                    loaderVersion = await InstallNeoForgeServerAsync(request.MinecraftVersion, directory, progress, cancellationToken, loaderVersionOverride);
                     break;
             }
 
@@ -414,6 +417,101 @@ public sealed class ServerManagerService
         progress?.Report(new ServerInstallProgress(
             100,
             $"Modpack {info.Name} instalado en el servidor ({files} archivos)."));
+    }
+
+    public IReadOnlyList<InstalledModpackOption> GetInstalledModpackOptions()
+    {
+        return _modpacks.GetInstalledModpackOptions();
+    }
+
+    /// <summary>
+    /// Crea un servidor a partir de una instancia de modpack instalada. Verifica el paquete,
+    /// crea el servidor con el loader exacto del modpack e instala sus archivos de servidor.
+    /// </summary>
+    public async Task<ServerInstance> CreateServerFromModpackAsync(
+        InstalledModpackOption modpack,
+        ServerCreateRequest request,
+        IProgress<ServerInstallProgress>? progress,
+        CancellationToken cancellationToken = default)
+    {
+        if (modpack.TargetKind is not { } targetKind || !modpack.CanCreateServer)
+        {
+            throw new InvalidOperationException(
+                modpack.UnavailableReason ?? "Este modpack no se puede usar para crear un servidor.");
+        }
+
+        if (request.Kind != targetKind)
+        {
+            throw new InvalidOperationException(
+                $"El modpack {modpack.Name} usa {modpack.Loader}, pero el servidor es {request.Kind}.");
+        }
+
+        if (!string.Equals(request.MinecraftVersion, modpack.MinecraftVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"El modpack {modpack.Name} usa Minecraft {modpack.MinecraftVersion}, pero el servidor es {request.MinecraftVersion}.");
+        }
+
+        progress?.Report(new ServerInstallProgress(0, $"Preparando el modpack {modpack.Name}..."));
+        var archivePath = await _modpacks.EnsureServerArchiveAsync(
+            modpack,
+            new Progress<string>(message => progress?.Report(new ServerInstallProgress(1, message))),
+            cancellationToken);
+        var packInfo = await _modpacks.ReadLocalInfoAsync(archivePath, cancellationToken);
+        var archiveKind = packInfo.Loader.ToLowerInvariant() switch
+        {
+            "fabric" => ServerKind.Fabric,
+            "forge" => ServerKind.Forge,
+            "neoforge" => ServerKind.NeoForge,
+            _ => (ServerKind?)null,
+        };
+        if (archiveKind != targetKind)
+        {
+            throw new InvalidOperationException(
+                $"El paquete del modpack usa {packInfo.Loader}, pero el servidor es {targetKind}.");
+        }
+
+        if (!string.Equals(packInfo.MinecraftVersion, modpack.MinecraftVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"El paquete del modpack usa Minecraft {packInfo.MinecraftVersion}, pero la instancia es {modpack.MinecraftVersion}.");
+        }
+
+        request.LoaderVersionOverride = packInfo.LoaderVersion;
+        var createProgress = new Progress<ServerInstallProgress>(update =>
+        {
+            var message = update.Percent >= 100 &&
+                          update.Message.Contains("está listo", StringComparison.OrdinalIgnoreCase)
+                ? "Servidor base listo. Instalando los archivos del modpack..."
+                : update.Message;
+            progress?.Report(new ServerInstallProgress(update.Percent * 0.45, message));
+        });
+        var server = await CreateServerAsync(request, createProgress, cancellationToken);
+        try
+        {
+            var installProgress = new Progress<ServerInstallProgress>(update =>
+                progress?.Report(new ServerInstallProgress(45 + update.Percent * 0.55, update.Message)));
+            await InstallModpackIntoServerAsync(server, archivePath, installProgress, cancellationToken);
+            progress?.Report(new ServerInstallProgress(100, $"Servidor de {modpack.Name} listo."));
+            return server;
+        }
+        catch
+        {
+            try
+            {
+                var directory = GetServerDirectory(server);
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, recursive: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"No se pudo limpiar el servidor fallido {server.Id}: {ex}");
+            }
+
+            throw;
+        }
     }
 
     public static string GetJarFileName(ServerKind kind)

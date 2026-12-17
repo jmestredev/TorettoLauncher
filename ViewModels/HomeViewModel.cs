@@ -58,7 +58,7 @@ public partial class HomeViewModel : ViewModelBase
             "Vanilla, Fabric, Quilt, Forge o NeoForge. Descargá lo que necesitás y prepará tu perfil moddeado.",
             "Abrir Jugar", "play"),
         new("03", "\uE774", "Creá tu servidor",
-            "Elegí versión, tipo de servidor, RAM, mods o plugins y controlá todo desde la consola.",
+            "Elegí versión y tipo, o partí de un modpack instalado en Jugar. Servidores detectados, RAM y consola incluidos.",
             "Ver servidores", "servers"),
         new("04", "\uE753", "Invitá a tus amigos",
             "Compartí la dirección local de tu servidor o activá el túnel de playit.gg para jugar por Internet sin abrir puertos.",

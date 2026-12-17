@@ -40,7 +40,7 @@ public sealed class MinecraftService
             ? new MinecraftPath()
             : new MinecraftPath(gameDirectory);
         _launcher = new MinecraftLauncher(_path);
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher)");
     }
 
     public string GameDirectory => _path.BasePath;
@@ -524,7 +524,7 @@ public sealed class MinecraftService
             MaximumRamMb = 4096,
             MinimumRamMb = 1024,
             GameLauncherName = "TorettoLauncher",
-            GameLauncherVersion = "1.0.1Beta",
+            GameLauncherVersion = "1.0.2Beta",
         };
 
         if (extraJvmArgs is { Count: > 0 })

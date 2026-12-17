@@ -73,11 +73,12 @@ public partial class TutorialViewModel : ViewModelBase
                 railHint: "Cómo crear el tuyo",
                 eyebrow: "PASO 04 · CREAR UN SERVIDOR",
                 title: "Creá tu servidor",
-                description: "El servidor corre en tu PC mientras el launcher esté abierto. Elegí la versión, el tipo y la memoria que quieras.",
+                description: "El servidor corre en tu PC mientras el launcher esté abierto. Si ya instalaste un modpack, Servidores lo detecta para usarlo como base.",
                 bullets:
                 [
-                    "Entrá a Servidores y hacé clic en Nuevo servidor.",
-                    "Elegí versión, tipo (Vanilla, Paper, Fabric, Forge o NeoForge), puerto, RAM, jugadores y MOTD.",
+                    "Entrá a Servidores. Los modpacks instalados en Jugar aparecen en la tarjeta Modpacks instalados.",
+                    "Para un servidor manual, hacé clic en Nuevo servidor y elegí versión, tipo, puerto, RAM, jugadores y MOTD.",
+                    "Para partir de un modpack, hacé clic en su botón Crear servidor: la versión y el tipo se completan solos y los mods de servidor se instalan automáticamente.",
                     "Aceptá el EULA y creálo; cuando termine, hacé clic en Iniciar.",
                 ],
                 tip: "Fabric, Forge y NeoForge comparten mods, configs y skins automáticamente. Vanilla y Paper quedan en modo offline.",

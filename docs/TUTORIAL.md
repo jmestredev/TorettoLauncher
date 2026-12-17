@@ -1,4 +1,4 @@
-# TorettoLauncher 1.0.1Beta — Tutorial de uso
+# TorettoLauncher 1.0.2Beta — Tutorial de uso
 
 ![Inicio de TorettoLauncher](screenshots/home.png)
 
@@ -8,10 +8,10 @@ TorettoLauncher es un launcher nativo de **Minecraft: Java Edition** para Window
 
 Esta guía recorre las tareas más comunes, de la primera vez que abrís el launcher hasta cómo invitás amigos a tu servidor.
 
-> **Versión de esta guía:** 1.0.1Beta  
+> **Versión de esta guía:** 1.0.2Beta  
 > **Descargar:** [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest) — Setup por usuario.  
 > **Video de la interfaz:** [ui-demo.mp4](ui-demo.mp4) — muestra el hover de las tarjetas, el clic en toda la tarjeta, la transición de página y el regreso con `Ctrl+1`.  
-> **Video completo de funciones:** [TorettoLauncher-funciones-0.17.0.mp4](TorettoLauncher-funciones-0.17.0.mp4) — recorrido de 2:02 con narración; corresponde a la versión 0.17.0 y las novedades de 1.0.1Beta están descritas en esta guía.
+> **Video completo de funciones:** [TorettoLauncher-funciones-0.17.0.mp4](TorettoLauncher-funciones-0.17.0.mp4) — recorrido de 2:02 con narración; corresponde a la versión 0.17.0 y las novedades de 1.0.2Beta están descritas en esta guía.
 
 ## Contenido
 
@@ -43,7 +43,7 @@ Esta guía recorre las tareas más comunes, de la primera vez que abrís el laun
 
 Si ya ejecutaste el instalador, abrí **TorettoLauncher** desde el menú Inicio. Para instalarlo desde cero:
 
-1. Descargá `TorettoLauncher-Setup-1.0.1Beta.exe` desde [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest).
+1. Descargá `TorettoLauncher-Setup-1.0.2Beta.exe` desde [GitHub Releases](https://github.com/jmestredev/TorettoLauncher/releases/latest).
 2. Ejecutalo y seguí el asistente. La instalación es por usuario y no necesita permisos de administrador.
 3. La app queda instalada en `%LOCALAPPDATA%\Programs\TorettoLauncher`; a partir de esta versión se actualiza automáticamente al cerrar el launcher cuando hay una versión nueva.
 
@@ -170,7 +170,19 @@ Antes de crearlo tenés que aceptar el **EULA de Minecraft**. El servidor se des
 
 Con el servidor seleccionado podés iniciarlo, detenerlo, abrir su carpeta, abrir la carpeta de contenido y usar la consola para enviar comandos en vivo. Al cerrar el launcher, los servidores se cierran de forma ordenada.
 
-### 6.1 Importar un modpack en un servidor
+### 6.1 Crear un servidor desde un modpack detectado
+
+Si ya instalaste un modpack en **Jugar**, al entrar a **Servidores** el launcher lo detecta automáticamente y muestra la tarjeta **Modpacks instalados**. Ahí aparecen el nombre del pack, su versión de Minecraft, el loader y la cantidad de mods. Hacé clic en **Crear servidor**:
+
+1. Se abre el asistente con la versión de Minecraft y el tipo de servidor ya completados según el modpack.
+2. Elegí nombre, puerto, RAM y jugadores. Aceptá el EULA y hacé clic en **Crear servidor**.
+3. El launcher crea el servidor con el loader exacto del pack, descarga su `.mrpack` original (o usa la copia guardada) e instala solo los mods y configs del lado servidor. Puede tardar si el modpack tiene muchos mods.
+
+Los packs de Modrinth descargan la versión exacta que tenés instalada. Los packs importados localmente guardan una copia del `.mrpack` para reutilizarla. Si un pack aparece con **No disponible**, el motivo se muestra debajo: por ejemplo, Quilt todavía no se puede usar como servidor, o un pack local viejo necesita reimportarse para guardar su `.mrpack`.
+
+> El servidor hereda la versión y el loader del modpack; el launcher no mezcla archivos de otras instancias.
+
+### 6.2 Importar un modpack en un servidor
 
 En la ficha de un servidor **Fabric, Forge o NeoForge** aparece el botón **Importar modpack .mrpack**. El launcher:
 
@@ -189,7 +201,7 @@ Para invitar amigos en la misma red, iniciá el servidor y compartí la direcci�
 
 ![Dirección para invitar amigos en la ficha del servidor](screenshots/server-invite.png)
 
-### 6.2 Jugar por Internet con playit.gg
+### 6.3 Jugar por Internet con playit.gg
 
 En la ficha del servidor, la tarjeta **Internet con playit.gg** permite activar un túnel sin abrir puertos:
 

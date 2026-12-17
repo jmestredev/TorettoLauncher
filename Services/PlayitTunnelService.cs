@@ -18,7 +18,7 @@ public sealed class PlayitTunnelService : IAsyncDisposable
         "https://github.com/playit-cloud/playit-agent/releases/download/v2.1.1/playitd-windows-x86_64-signed.exe";
     private const string AgentSha256 =
         "7b39d362b045b929e93c52a389172bfc0f323c4e0578255854391a9478d0b636";
-    private const string ClaimClientVersion = "TorettoLauncher 1.0.1Beta";
+    private const string ClaimClientVersion = "TorettoLauncher 1.0.2Beta";
     private const string TunnelNamePrefix = "TorettoLauncher - ";
 
     private readonly string _playitDirectory;
@@ -53,7 +53,7 @@ public sealed class PlayitTunnelService : IAsyncDisposable
             Timeout = TimeSpan.FromMinutes(5),
         };
         _downloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "TorettoLauncher/1.0.1Beta (tunnel agent download)");
+            "TorettoLauncher/1.0.2Beta (tunnel agent download)");
     }
 
     public bool HasSecret => !string.IsNullOrWhiteSpace(ReadSecret());

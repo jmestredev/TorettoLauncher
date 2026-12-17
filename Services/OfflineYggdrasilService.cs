@@ -55,7 +55,7 @@ public sealed class OfflineYggdrasilService
         _state = state;
         _textureProvider = textureProvider;
         _publicKeyPem = _rsa.ExportSubjectPublicKeyInfoPem().Trim();
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher)");
     }
 
     public async Task<IReadOnlyList<string>> PrepareForLaunchAsync(
@@ -434,7 +434,7 @@ public sealed class OfflineYggdrasilService
             {
                 ["serverName"] = "TorettoLauncher",
                 ["implementationName"] = "TorettoLauncher",
-                ["implementationVersion"] = "1.0.1Beta",
+                ["implementationVersion"] = "1.0.2Beta",
                 ["feature.non_email_login"] = true,
             },
         });

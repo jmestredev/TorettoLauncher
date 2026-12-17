@@ -185,7 +185,7 @@ public sealed class InstanceManagerService
             MaximumRamMb = ramMb,
             MinimumRamMb = Math.Min(1024, ramMb),
             GameLauncherName = "TorettoLauncher",
-            GameLauncherVersion = "1.0.1Beta",
+            GameLauncherVersion = "1.0.2Beta",
             ServerIp = serverIp,
             ServerPort = serverPort ?? 25565,
         };

@@ -29,7 +29,7 @@ if (-not $VersionLabel) {
 $numericMatch = Select-String -LiteralPath $project -Pattern '<FileVersion>([^<]+)</FileVersion>' | Select-Object -First 1
 $numericVersion = if ($numericMatch) { $numericMatch.Matches[0].Groups[1].Value } else { "$Version.0" }
 if ($numericVersion -notmatch '^\d+(\.\d+){3}$') {
-    throw "FileVersion debe tener cuatro numeros (por ejemplo 1.0.1.0); se encontro '$numericVersion'."
+    throw "FileVersion debe tener cuatro numeros (por ejemplo 1.0.2.0); se encontro '$numericVersion'."
 }
 
 if ($DotnetPath) {

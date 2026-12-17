@@ -271,7 +271,7 @@ public sealed class SharedYggdrasilService
             {
                 ["serverName"] = "TorettoLauncher Server",
                 ["implementationName"] = "TorettoLauncher",
-                ["implementationVersion"] = "1.0.1Beta",
+                ["implementationVersion"] = "1.0.2Beta",
                 ["feature.non_email_login"] = true,
             },
         });

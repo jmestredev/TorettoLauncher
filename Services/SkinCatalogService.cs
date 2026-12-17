@@ -35,7 +35,7 @@ public sealed class SkinCatalogService
     public SkinCatalogService()
     {
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "TorettoLauncher/1.0.1Beta (Minecraft launcher; local development)");
+            "TorettoLauncher/1.0.2Beta (Minecraft launcher; local development)");
         _cacheDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "TorettoLauncher",

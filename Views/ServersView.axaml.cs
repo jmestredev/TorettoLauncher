@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using TorettoLauncher.Models;
 using TorettoLauncher.ViewModels;
 
 namespace TorettoLauncher.Views;
@@ -79,6 +80,15 @@ public partial class ServersView : UserControl
         catch
         {
             // The clipboard can be unavailable while another app holds it.
+        }
+    }
+
+    private void OnCreateServerFromModpackClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ServersViewModel viewModel &&
+            sender is Control { DataContext: InstalledModpackOption modpack })
+        {
+            viewModel.OpenCreateServerFromModpack(modpack);
         }
     }
 

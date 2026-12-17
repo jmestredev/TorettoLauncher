@@ -7,12 +7,12 @@
     <AssemblyName>TorettoLauncher</AssemblyName>
     <RootNamespace>TorettoLauncher</RootNamespace>
     <ApplicationIcon>Assets\Brand\AppIcon.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
-    <FileVersion>1.0.1.0</FileVersion>
-    <InformationalVersion>1.0.1Beta</InformationalVersion>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
+    <InformationalVersion>1.0.2Beta</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <TorettoReleaseLabel>1.0.1Beta</TorettoReleaseLabel>
+    <TorettoReleaseLabel>1.0.2Beta</TorettoReleaseLabel>
     <Product>TorettoLauncher</Product>
     <Company>TorettoLauncher</Company>
     <Description>Launcher de Minecraft Java Edition con servidor local, contenido y cosméticos.</Description>

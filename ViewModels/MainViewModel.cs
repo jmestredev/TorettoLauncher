@@ -26,7 +26,7 @@ public partial class MainViewModel : ViewModelBase
     private bool _updateCheckStarted;
     private bool _isShuttingDown;
 
-    public string AppVersion { get; } = "v1.0.1Beta";
+    public string AppVersion { get; } = "v1.0.2Beta";
 
     public HomeViewModel Home { get; }
     public PlayViewModel Play { get; }
@@ -209,6 +209,7 @@ public partial class MainViewModel : ViewModelBase
             case "servers":
                 CurrentPage = Servers;
                 ActiveSection = "servers";
+                Servers.RefreshInstalledModpacks();
                 break;
             case "content":
                 CurrentPage = Content;

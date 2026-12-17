@@ -28,7 +28,7 @@ public static class AuthlibInjectorProvider
 
     static AuthlibInjectorProvider()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.1Beta (Minecraft launcher)");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd("TorettoLauncher/1.0.2Beta (Minecraft launcher)");
     }
 
     public static async Task<string> EnsureAsync(CancellationToken cancellationToken = default)
